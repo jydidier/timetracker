@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title data-i18n="accountsButton"></title>
+        <meta charset="utf-8"/>
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <script src="../scripts/theme.js"></script>
+        <link rel="stylesheet" type="text/css" href="../vendor/bootstrap.min.css"/>
+        <link rel="stylesheet" type="text/css" href="../vendor/bootstrap-icons.min.css"/>
+    </head>
+    <body>
+        <main class="container py-3">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <a id="backToBoard" class="btn btn-outline-secondary bi-arrow-left" href="../ui/board.html" hidden></a>
+                <h4 class="m-0" data-i18n="accountsButton"></h4>
+            </div>
+
+            <ul class="list-group mb-4" id="accountList"></ul>
+
+            <h5 id="accountFormTitle"></h5>
+            <form id="accountForm">
+                <div class="mb-3">
+                    <label for="accountUrl" class="form-label" data-i18n="accountUrl"></label>
+                    <input type="text" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" class="form-control" id="accountUrl" placeholder="https://" required/>
+                </div>
+                <div class="mb-3">
+                    <label for="accountUser" class="form-label" data-i18n="accountUser"></label>
+                    <input type="text" autocapitalize="none" autocorrect="off" spellcheck="false" class="form-control" id="accountUser" required/>
+                </div>
+                <div class="mb-3">
+                    <label for="accountPassword" class="form-label" data-i18n="accountPassword"></label>
+                    <input type="password" class="form-control" id="accountPassword" aria-describedby="accountPasswordHelp"/>
+                    <div class="form-text" id="accountPasswordHelp" data-i18n="accountPasswordHelp"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="accountName" class="form-label" data-i18n="accountName"></label>
+                    <input type="text" class="form-control" id="accountName"/>
+                </div>
+                <div id="accountStatus" role="status" hidden></div>
+                <button type="submit" class="btn btn-primary" id="accountSave" data-i18n="saveButton"></button>
+                <button type="button" class="btn btn-secondary" id="accountCancel" data-i18n="cancelButton" hidden></button>
+            </form>
+        </main>
+        <script src="accounts.js" type="module"></script>
+    </body>
+</html>

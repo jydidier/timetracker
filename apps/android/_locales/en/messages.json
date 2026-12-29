@@ -1,0 +1,74 @@
+{
+    "accountsButton": {
+        "message": "Accounts"
+    },
+    "newAccount": {
+        "message": "New account"
+    },
+    "editAccount": {
+        "message": "Edit account"
+    },
+    "deleteAccount": {
+        "message": "Delete account"
+    },
+    "confirmAccountDeletion": {
+        "message": "Remove this account from the application? Its tasks remain on the server."
+    },
+    "accountUrl": {
+        "message": "CalDAV server address"
+    },
+    "accountUser": {
+        "message": "User name"
+    },
+    "accountPassword": {
+        "message": "Password"
+    },
+    "accountPasswordHelp": {
+        "message": "Prefer an application password if your server provides them (Nextcloud, Fastmail...)."
+    },
+    "accountName": {
+        "message": "Displayed name (optional)"
+    },
+    "cancelButton": {
+        "message": "Cancel"
+    },
+    "checkingAccount": {
+        "message": "Checking the account..."
+    },
+    "accountSaved": {
+        "message": "Account saved. Task calendars:"
+    },
+    "accountWithoutTasks": {
+        "message": "Account saved, but no calendar supporting tasks was found."
+    },
+    "confirmHttp": {
+        "message": "This address is not encrypted (http): your password could be read on the network. Continue?"
+    },
+    "errorUrl": {
+        "message": "Invalid address."
+    },
+    "errorAuth": {
+        "message": "Access refused by the server: check the user name and the password."
+    },
+    "errorConflict": {
+        "message": "This task was changed elsewhere in the meantime. Refresh the page and try again."
+    },
+    "errorNetwork": {
+        "message": "The server cannot be reached. Check the network connection and the address."
+    },
+    "errorNotFound": {
+        "message": "This task or calendar no longer exists on the server."
+    },
+    "errorAccounts": {
+        "message": "The saved accounts could not be read. Close the application and open it again before entering them anew.",
+        "description": "Error when the accounts cannot be read"
+    },
+    "confirmReplaceAccounts": {
+        "message": "The accounts already saved could not be read. They will be lost if you save this one. Continue?",
+        "description": "Question before replacing unreadable accounts"
+    },
+    "missingTasks": {
+        "message": "Some tasks are missing",
+        "description": "Title of the reasons why accounts could not be read"
+    }
+}

@@ -1,0 +1,74 @@
+{
+    "accountsButton": {
+        "message": "Comptes"
+    },
+    "newAccount": {
+        "message": "Nouveau compte"
+    },
+    "editAccount": {
+        "message": "Modifier le compte"
+    },
+    "deleteAccount": {
+        "message": "Supprimer le compte"
+    },
+    "confirmAccountDeletion": {
+        "message": "Retirer ce compte de l'application ? Ses tâches restent sur le serveur."
+    },
+    "accountUrl": {
+        "message": "Adresse du serveur CalDAV"
+    },
+    "accountUser": {
+        "message": "Nom d'utilisateur"
+    },
+    "accountPassword": {
+        "message": "Mot de passe"
+    },
+    "accountPasswordHelp": {
+        "message": "Préférez un mot de passe d'application si votre serveur en propose (Nextcloud, Fastmail...)."
+    },
+    "accountName": {
+        "message": "Nom affiché (facultatif)"
+    },
+    "cancelButton": {
+        "message": "Annuler"
+    },
+    "checkingAccount": {
+        "message": "Vérification du compte..."
+    },
+    "accountSaved": {
+        "message": "Compte enregistré. Calendriers de tâches :"
+    },
+    "accountWithoutTasks": {
+        "message": "Compte enregistré, mais aucun calendrier gérant les tâches n'a été trouvé."
+    },
+    "confirmHttp": {
+        "message": "Cette adresse n'est pas chiffrée (http) : votre mot de passe pourrait être lu sur le réseau. Continuer ?"
+    },
+    "errorUrl": {
+        "message": "Adresse invalide."
+    },
+    "errorAuth": {
+        "message": "Accès refusé par le serveur : vérifiez le nom d'utilisateur et le mot de passe."
+    },
+    "errorConflict": {
+        "message": "Cette tâche a été modifiée ailleurs entre-temps. Actualisez la page puis recommencez."
+    },
+    "errorNetwork": {
+        "message": "Le serveur est injoignable. Vérifiez la connexion réseau et l'adresse."
+    },
+    "errorNotFound": {
+        "message": "Cette tâche ou ce calendrier n'existe plus sur le serveur."
+    },
+    "errorAccounts": {
+        "message": "Les comptes enregistrés n'ont pas pu être lus. Fermez puis rouvrez l'application avant de les saisir à nouveau.",
+        "description": "Error when the accounts cannot be read"
+    },
+    "confirmReplaceAccounts": {
+        "message": "Les comptes déjà enregistrés n'ont pas pu être lus. Ils seront perdus si vous enregistrez celui-ci. Continuer ?",
+        "description": "Question before replacing unreadable accounts"
+    },
+    "missingTasks": {
+        "message": "Des tâches sont manquantes",
+        "description": "Title of the reasons why accounts could not be read"
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.jydidier.timetracker",
+  "appName": "TimeTracker",
+  "webDir": "../../dist/android",
+  "plugins": {
+    "Nodejs": {
+      "nodeDir": "nodejs",
+      "startMode": "auto"
+    }
+  }
+}
