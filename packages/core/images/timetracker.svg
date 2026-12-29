@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="512" height="512">
+  <title>TimeTracker</title>
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#14614A"/>
+  <path fill="#F5B82E" d="M49,28h10a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-10a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z"/>
+  <path fill="#FFFFFF" d="M54,35a21,21 0 1 1 0,42a21,21 0 1 1 0,-42z"/>
+  <path fill="#2EB872" d="M54,40a16,16 0 0 1 16,16h-16z"/>
+  <path fill="#14614A" d="M52,42h4v12h9v4h-13z"/>
+</svg>

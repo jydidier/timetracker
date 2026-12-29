@@ -497,14 +497,26 @@ this.calendar_provider = class extends ExtensionAPI {
       this.onManifestEntry("calendar_provider");
     }
 
+    // Modules stay in memory when the add-on is updated: with the version in
+    // their address, the new ones are loaded without restarting Thunderbird.
+    const root = `experiments-calendar-${this.extension.uuid}`;
+    const query = this.extension.manifest.version;
     Services.io
       .getProtocolHandler("resource")
       .QueryInterface(Ci.nsIResProtocolHandler)
-      .setSubstitution("kanban-experiments-calendar", this.extension.rootURI);
+      .setSubstitution(root, this.extension.rootURI);
 
-    const { setupE10sBrowser, unwrapCalendar } = ChromeUtils.importESModule("resource://kanban-experiments-calendar/experiments/calendar/ext-calendar-utils.sys.mjs");
+    const { setupE10sBrowser, unwrapCalendar } = ChromeUtils.importESModule(
+      `resource://${root}/experiments/calendar/ext-calendar-utils.sys.mjs?${query}`
+    );
 
-    ChromeUtils.registerWindowActor("CalendarProvider", { child: { esModuleURI: "resource://kanban-experiments-calendar/experiments/calendar/child/ext-calendar-provider-actor.sys.mjs" } });
+    // Only for the add-ons which provide calendars. The name is global: two add-ons
+    // with these experiments, such as iCanban and TimeTracker, cannot both register it.
+    if (!this.extension.manifest.calendar_provider) {
+      return;
+    }
+
+    ChromeUtils.registerWindowActor("CalendarProvider", { child: { esModuleURI: `resource://${root}/experiments/calendar/child/ext-calendar-provider-actor.sys.mjs?${query}` } });
 
     ExtensionSupport.registerWindowListener("ext-calendar-provider-properties-" + this.extension.id, {
       chromeURLs: ["chrome://calendar/content/calendar-properties-dialog.xhtml"],
@@ -606,19 +618,17 @@ this.calendar_provider = class extends ExtensionAPI {
     if (isAppShutdown) {
       return;
     }
-    ExtensionSupport.unregisterWindowListener("ext-calendar-provider-creation-" + this.extension.id);
-    ExtensionSupport.unregisterWindowListener("ext-calendar-provider-properties-" + this.extension.id);
-    ChromeUtils.unregisterWindowActor("CalendarProvider");
-
     if (this.extension.manifest.calendar_provider) {
+      ExtensionSupport.unregisterWindowListener("ext-calendar-provider-creation-" + this.extension.id);
+      ExtensionSupport.unregisterWindowListener("ext-calendar-provider-properties-" + this.extension.id);
+      ChromeUtils.unregisterWindowActor("CalendarProvider");
       ExtCalendarProvider.unregister(this.extension);
     }
 
-    Cu.unload("resource://kanban-experiments-calendar/experiments/calendar/ext-calendar-utils.sys.mjs");
     Services.io
       .getProtocolHandler("resource")
       .QueryInterface(Ci.nsIResProtocolHandler)
-      .setSubstitution("kanban-experiments-calendar", null);
+      .setSubstitution(`experiments-calendar-${this.extension.uuid}`, null);
     Services.obs.notifyObservers(null, "startupcache-invalidate");
   }
 
@@ -646,11 +656,15 @@ this.calendar_provider = class extends ExtensionAPI {
   }
 
   getAPI(context) {
+    const root = `experiments-calendar-${context.extension.uuid}`;
+    const query = context.extension.manifest.version;
     const {
       propsToItem,
       convertItem,
       convertCalendar,
-    } = ChromeUtils.importESModule("resource://kanban-experiments-calendar/experiments/calendar/ext-calendar-utils.sys.mjs");
+    } = ChromeUtils.importESModule(
+      `resource://${root}/experiments/calendar/ext-calendar-utils.sys.mjs?${query}`
+    );
 
     return {
       calendar: {

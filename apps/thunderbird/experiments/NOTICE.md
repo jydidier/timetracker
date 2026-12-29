@@ -6,3 +6,9 @@ especially status and due date.
 
 It is compatible for thunderbird versions >= 128.
 
+Fixes taken from the upstream repository since then: calendar observers without
+`cal.createAdapter`, and addresses of the modules which depend on the version.
+
+The copy of iCanban is the reference: report the changes made here there, and the
+other way round. Only difference: the window actor of the calendar providers is not
+registered, as TimeTracker provides none, so that both add-ons can be installed.

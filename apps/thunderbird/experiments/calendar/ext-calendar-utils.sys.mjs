@@ -19,6 +19,23 @@ export function isOwnCalendar(calendar, extension) {
   return calendar.superCalendar.type == "ext-" + extension.id;
 }
 
+/* Replaces cal.createAdapter(Ci.calIObserver, ...), missing from recent versions of Thunderbird. */
+export function createObserver(handlers) {
+  return {
+    QueryInterface: ChromeUtils.generateQI(["calIObserver"]),
+    onStartBatch() {},
+    onEndBatch() {},
+    onLoad() {},
+    onAddItem() {},
+    onModifyItem() {},
+    onDeleteItem() {},
+    onError() {},
+    onPropertyChanged() {},
+    onPropertyDeleting() {},
+    ...handlers,
+  };
+}
+
 export function unwrapCalendar(calendar) {
   let unwrapped = calendar.wrappedJSObject;
 

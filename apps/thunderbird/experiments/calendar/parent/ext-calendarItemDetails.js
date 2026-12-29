@@ -12,7 +12,11 @@ Cu.importGlobalProperties(["URL"]);
 
 this.calendarItemDetails = class extends ExtensionAPI {
   onLoadCalendarItemPanel(window, origLoadCalendarItemPanel, iframeId, url) {
-    const { setupE10sBrowser } = ChromeUtils.importESModule("resource://kanban-experiments-calendar/experiments/calendar/ext-calendar-utils.sys.mjs");
+    const root = `experiments-calendar-${this.extension.uuid}`;
+    const query = this.extension.manifest.version;
+    const { setupE10sBrowser } = ChromeUtils.importESModule(
+      `resource://${root}/experiments/calendar/ext-calendar-utils.sys.mjs?${query}`
+    );
 
     const res = origLoadCalendarItemPanel(iframeId, url);
     if (!this.extension.manifest.calendar_item_details) {
@@ -96,7 +100,11 @@ this.calendarItemDetails = class extends ExtensionAPI {
   }
 
   onLoadSummary(window) {
-    const { setupE10sBrowser } = ChromeUtils.importESModule("resource://kanban-experiments-calendar/experiments/calendar/ext-calendar-utils.sys.mjs");
+    const root = `experiments-calendar-${this.extension.uuid}`;
+    const query = this.extension.manifest.version;
+    const { setupE10sBrowser } = ChromeUtils.importESModule(
+      `resource://${root}/experiments/calendar/ext-calendar-utils.sys.mjs?${query}`
+    );
 
     const document = window.document;
 

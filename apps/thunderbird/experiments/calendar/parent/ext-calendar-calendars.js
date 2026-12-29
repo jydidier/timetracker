@@ -9,12 +9,17 @@ var { cal } = ChromeUtils.importESModule("resource:///modules/calendar/calUtils.
 
 this.calendar_calendars = class extends ExtensionAPI {
   getAPI(context) {
+    const root = `experiments-calendar-${context.extension.uuid}`;
+    const query = context.extension.manifest.version;
     const {
       unwrapCalendar,
       getResolvedCalendarById,
       isOwnCalendar,
       convertCalendar,
-    } = ChromeUtils.importESModule("resource://kanban-experiments-calendar/experiments/calendar/ext-calendar-utils.sys.mjs");
+      createObserver,
+    } = ChromeUtils.importESModule(
+      `resource://${root}/experiments/calendar/ext-calendar-utils.sys.mjs?${query}`
+    );
 
     return {
       calendar: {
@@ -255,7 +260,7 @@ this.calendar_calendars = class extends ExtensionAPI {
             context,
             name: "calendar.calendars.onUpdated",
             register: fire => {
-              const observer = cal.createAdapter(Ci.calIObserver, {
+              const observer = createObserver({
                 onPropertyChanged(calendar, name, value, _oldValue) {
                   const converted = convertCalendar(context.extension, calendar);
                   switch (name) {

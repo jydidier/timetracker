@@ -9,6 +9,8 @@ var { cal } = ChromeUtils.importESModule("resource:///modules/calendar/calUtils.
 
 this.calendar_items = class extends ExtensionAPI {
   getAPI(context) {
+    const root = `experiments-calendar-${context.extension.uuid}`;
+    const query = context.extension.manifest.version;
     const {
       getResolvedCalendarById,
       getCachedCalendar,
@@ -17,7 +19,10 @@ this.calendar_items = class extends ExtensionAPI {
       propsToItem,
       convertItem,
       convertAlarm,
-    } = ChromeUtils.importESModule("resource://kanban-experiments-calendar/experiments/calendar/ext-calendar-utils.sys.mjs");
+      createObserver,
+    } = ChromeUtils.importESModule(
+      `resource://${root}/experiments/calendar/ext-calendar-utils.sys.mjs?${query}`
+    );
 
     return {
       calendar: {
@@ -159,7 +164,7 @@ this.calendar_items = class extends ExtensionAPI {
             context,
             name: "calendar.items.onCreated",
             register: (fire, options) => {
-              const observer = cal.createAdapter(Ci.calIObserver, {
+              const observer = createObserver({
                 onAddItem: item => {
                   fire.sync(convertItem(item, options, context.extension));
                 },
@@ -176,7 +181,7 @@ this.calendar_items = class extends ExtensionAPI {
             context,
             name: "calendar.items.onUpdated",
             register: (fire, options) => {
-              const observer = cal.createAdapter(Ci.calIObserver, {
+              const observer = createObserver({
                 onModifyItem: (newItem, _oldItem) => {
                   // TODO calculate changeInfo
                   const changeInfo = {};
@@ -195,7 +200,7 @@ this.calendar_items = class extends ExtensionAPI {
             context,
             name: "calendar.items.onRemoved",
             register: fire => {
-              const observer = cal.createAdapter(Ci.calIObserver, {
+              const observer = createObserver({
                 onDeleteItem: item => {
                   fire.sync(item.calendar.id, item.id);
                 },
