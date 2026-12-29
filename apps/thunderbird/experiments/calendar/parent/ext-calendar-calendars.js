@@ -45,13 +45,14 @@ this.calendar_calendars = class extends ExtensionAPI {
                   matches = false;
                 }
 
-                // added to filter out calendars without some specific support
-                if (tasksSupported && !calendar.getProperty('capabilities.tasks.supported'))
+                // added to filter out calendars without some specific support;
+                // those which do not tell, such as the local ones, support everything
+                if (tasksSupported && calendar.getProperty('capabilities.tasks.supported') === false)
                 {
                   matches = false;
                 }
 
-                if(eventsSupported && !calendar.getProperty('capabilities.events.supported'))
+                if (eventsSupported && calendar.getProperty('capabilities.events.supported') === false)
                 {
                   matches = false;
                 }
