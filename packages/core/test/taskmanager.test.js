@@ -305,3 +305,56 @@ test('the time is given by day, week, month and year, with its tasks', async () 
     assert.deepEqual(manager.getPeriods('year', { uid: 'sub' }).map(({ total }) => total / HOUR), [3]);
     assert.equal(manager.getPeriods('year', { uid: 'a' })[0].total, 6 * HOUR);
 });
+
+const hour = (day, time) => new Date(2027, 0, day, time).getTime();
+const hours = (manager) => manager.getTimes('a').map(({ start, end }) => [start, end].map(time => new Date(time).getHours()));
+
+test('a period of a merged slice can be corrected, added and deleted', async () => {
+    const [s1, s2] = recorded();
+    const state = await load(A, s1, s2);
+    const { manager } = state;
+    state.now = hour(30, 20);
+    assert.equal(await manager.changeTime('a', null, { start: hour(30, 15), end: hour(30, 16) }), 'saved');
+    assert.equal(sliceUids(state).length, 1);
+    assert.deepEqual(hours(manager), [[15, 16], [12, 13], [9, 10]]);
+    const [, middle] = manager.getTimes('a');
+    assert.equal(manager.isOverlapping('a', middle, { start: hour(30, 11), end: hour(30, 14) }), false);
+    assert.equal(manager.isOverlapping('a', middle, { start: hour(30, 9), end: hour(30, 14) }), true);
+    assert.equal(await manager.changeTime('a', middle, { start: hour(30, 11), end: hour(30, 14) }), 'saved');
+    assert.deepEqual(hours(manager), [[15, 16], [11, 14], [9, 10]]);
+    // it is no longer the one which was shown
+    assert.equal(await manager.changeTime('a', middle, null), 'missing');
+    assert.equal(manager.getElapsedTime('a'), 5 * HOUR);
+    for (const time of manager.getTimes('a')) await manager.changeTime('a', time, null);
+    assert.deepEqual([sliceUids(state), manager.getElapsedTime('a')], [[], 0]);
+});
+
+test('a running task can have started earlier, or have ended', async () => {
+    const state = await load(A);
+    const { manager } = state;
+    state.now = hour(30, 12);
+    await manager.start('a');
+    await manager.changeTime('a', manager.getTimes('a')[0], { start: hour(30, 10), end: null });
+    assert.deepEqual([manager.isRunning('a'), manager.getRunningTime('a')], [true, 2 * HOUR]);
+    state.now = hour(30, 20);
+    await manager.changeTime('a', manager.getTimes('a')[0], { start: hour(30, 10), end: hour(30, 13) });
+    assert.deepEqual([manager.isRunning('a'), manager.getElapsedTime('a')], [false, 3 * HOUR]);
+});
+
+test('a slice which lost its start can be repaired, and a period stored twice is deleted once', async () => {
+    const [s1, s2] = recorded();
+    const lost = { ...s1, uid: 'lost' };
+    delete lost.dtstart;
+    const merged = { ...slice('s3', 'a', s1.dtstart, s2.due), 'x-timetracker-periods': [s1.dtstart, s1.due, s2.dtstart, s2.due].join('/') };
+    const state = await load(A, merged, s2, { ...lost, due: local(29, 10) });
+    const { manager } = state;
+    state.now = hour(30, 20);
+    assert.equal(manager.getTimes('a').length, 3);
+    await manager.changeTime('a', manager.getTimes('a')[0], null);
+    assert.deepEqual([state.stored.has('s2'), manager.getElapsedTime('a')], [false, HOUR]);
+    const broken = manager.getTimes('a').at(-1);
+    assert.equal(broken.start, NaN);
+    await manager.changeTime('a', broken, { start: hour(29, 8), end: broken.end });
+    assert.equal(manager.getElapsedTime('a'), 3 * HOUR);
+    assert.equal(state.read('lost', 'dtstart'), local(29, 8));
+});

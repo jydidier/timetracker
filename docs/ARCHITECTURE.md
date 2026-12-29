@@ -36,7 +36,7 @@ the new item, or at least its `id`.
 | Script | Role |
 | --- | --- |
 | `timetracker.js` | entry point: settings, refresh, notices above the list |
-| `tasklist.js`, `report.js`, `taskdialog.js`, `settingsdialog.js`, `licenses.js` | list, totals and dialogs |
+| `tasklist.js`, `report.js`, `taskdialog.js`, `timesdialog.js`, `settingsdialog.js`, `licenses.js` | list, totals and dialogs |
 | `page.js` | what they share: elements, durations, clock |
 | `taskmanager.js` | tree of the tasks and operations on them; no access to the page |
 | `slices.js` | rules of the time slices: format, duration, repair of the former ones |

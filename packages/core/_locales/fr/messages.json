@@ -251,6 +251,54 @@
     "help5": {
         "message": "Le bouton Rapport génère un fichier Excel avec les temps de chaque tâche, le temps par jour et chaque période de travail."
     },
+    "timesButton": {
+        "message": "Temps enregistrés"
+    },
+    "timesHeader": {
+        "message": "Temps enregistrés"
+    },
+    "addTime": {
+        "message": " Ajouter un temps"
+    },
+    "editTime": {
+        "message": "Corriger ce temps"
+    },
+    "deleteTime": {
+        "message": "Supprimer ce temps"
+    },
+    "cancelButton": {
+        "message": "Annuler"
+    },
+    "showMore": {
+        "message": "Afficher la suite"
+    },
+    "unknownStart": {
+        "message": "début inconnu"
+    },
+    "stillRunning": {
+        "message": "en cours"
+    },
+    "timeEndHelp": {
+        "message": "Laissez ce champ vide pour que la tâche continue, ou indiquez l'heure à laquelle vous avez vraiment arrêté."
+    },
+    "timeInFuture": {
+        "message": "Un temps enregistré ne peut pas être dans le futur."
+    },
+    "timeOrder": {
+        "message": "La fin doit être après le début."
+    },
+    "confirmOverlap": {
+        "message": "Un autre temps enregistré de cette tâche recouvre une partie de celui-ci : elle sera comptée deux fois. Enregistrer quand même ?"
+    },
+    "confirmTimeDeletion": {
+        "message": "Supprimer ce temps enregistré ?"
+    },
+    "timeMissing": {
+        "message": "Ce temps a été modifié ailleurs entre-temps. Vérifiez la liste et réessayez."
+    },
+    "help6": {
+        "message": "Vous avez oublié de démarrer ou d'arrêter une tâche ? Son bouton i, puis « Temps enregistrés », permettent d'ajouter, de corriger ou de supprimer un temps."
+    },
     "confirmOverwrite": {
         "message": "Cette tâche a été modifiée ailleurs entre-temps. Remplacer cette modification par la vôtre ?"
     },

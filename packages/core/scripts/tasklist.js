@@ -19,7 +19,7 @@ const createButton = (action, icon, color, label) => {
     return button;
 };
 
-/** actions: { start, stop, edit, remove, add, report }, each called with a task. */
+/** actions: { start, stop, edit, remove, add, report, times }, each called with a task. */
 export const setupTaskList = (container, manager, actions) => {
     let shown = null;
     let durations = new Map(); // identifier -> { total, running, times }
@@ -43,12 +43,17 @@ export const setupTaskList = (container, manager, actions) => {
         }
         totalPart.append(total);
         const times = createTimes(manager, task.uid, () => actions.report(manager.getTask(task.uid) ?? task));
-        label.append(totalPart, times.node);
+        const correct = createButton('times', 'bi-clock-history', 'secondary', 'timesButton');
+        correct.append(` ${i18n.getMessage('timesButton')}`);
+        correct.addEventListener('click', () => actions.times(manager.getTask(task.uid) ?? task));
+        const details = create('div', '');
+        details.append(times.node, correct);
+        label.append(totalPart, details);
         durations.set(task.uid, { total, running, times });
 
         const info = createButton('info', 'bi-info-lg', 'primary', 'infoButton');
         const showTimes = () => {
-            times.node.hidden = !unfolded.has(task.uid);
+            details.hidden = times.node.hidden = !unfolded.has(task.uid);
             info.ariaExpanded = String(!times.node.hidden);
             info.classList.toggle('active', !times.node.hidden);
         };

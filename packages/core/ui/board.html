@@ -129,6 +129,36 @@
             </div>
         </div>
 
+        <!-- modal for the periods of work of a task, filled by timesdialog.js -->
+        <div class="modal fade modal-lg" id="timesModal" tabindex="-1" aria-labelledby="timesModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="timesModalLabel"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <button type="button" class="btn btn-primary mb-3" id="addTime" data-i18n="addTime"><i class="bi-plus-lg"></i></button>
+                        <form id="timeForm" class="border rounded p-3 mb-3" hidden>
+                            <div class="mb-3">
+                                <label for="timeStart" class="form-label" data-i18n="startColumn"></label>
+                                <input type="datetime-local" class="form-control" id="timeStart" step="1" required/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="timeEnd" class="form-label" data-i18n="endColumn"></label>
+                                <input type="datetime-local" class="form-control" id="timeEnd" step="1"/>
+                                <div class="form-text" id="timeEndHelp" data-i18n="timeEndHelp"></div>
+                            </div>
+                            <div id="timeError" class="text-danger mb-2" role="alert"></div>
+                            <button type="button" class="btn btn-secondary" id="cancelTime" data-i18n="cancelButton"></button>
+                            <button type="submit" class="btn btn-primary" id="saveTime" data-i18n="saveButton"></button>
+                        </form>
+                        <ul id="timeList" class="list-unstyled"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- modal for help -->
         <div class="modal fade modal-lg" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -143,6 +173,7 @@
                         <p data-i18n="help3"></p>
                         <p data-i18n="help4"></p>
                         <p data-i18n="help5"></p>
+                        <p data-i18n="help6"></p>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#licensesModal" data-i18n="licensesButton"></button>

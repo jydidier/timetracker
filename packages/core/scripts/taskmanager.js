@@ -8,7 +8,7 @@
 
 import {
     convertLegacy, createSlice, createTask, getDuration, getParent, getPeriods, isMergeable, mergeSlices, readSlice,
-    saveProgress, stopSlice
+    restart, saveProgress, stopSlice, writePeriods
 } from './slices.js';
 import { getOverlap, getStart, split } from './periods.js';
 
@@ -18,6 +18,13 @@ const FIELDS = {
     title: { read: todo => text(todo.summary), write: (todo, value) => { todo.summary = value; } },
     description: { read: todo => text(todo.description), write: (todo, value) => { todo.description = value; } }
 };
+
+/* the start is NaN when a server lost it */
+const isSame = (a, b) => a.isRunning === b.isRunning && Object.is(a.start, b.start) && (a.isRunning || a.end === b.end);
+
+/* periods of a slice as they are shown to the user */
+const toTimes = ({ start, isRunning, isLegacy, periods }, now) =>
+    (isRunning ? [{ start, end: now }] : periods).map(period => ({ ...period, isRunning, isLegacy }));
 
 /**
  * calendar: see calendarmanager.js. Emits "change" after each operation, even a failed
@@ -291,6 +298,65 @@ export class TaskManager extends EventTarget {
         const uids = await this.#enqueue(operation);
         if (uids.length === 0) return;
         await this.#enqueue(async () => { for (const uid of uids) await this.#merge(uid); });
+    }
+
+    /**
+     * Periods of work of a task, without its subtasks, the latest first:
+     * { start, end, isRunning, isLegacy }. The start is NaN when a server lost it.
+     */
+    getTimes(uid, now = this.#now()) {
+        const place = ({ start, end }) => Number.isFinite(start) ? start : end;
+        return (this.getTask(uid)?.slices ?? []).flatMap(slice => toTimes(slice, now))
+            .sort((a, b) => place(b) - place(a));
+    }
+
+    /** Whether a period would count some time twice; `before` is the one it replaces. */
+    isOverlapping(uid, before, after, now = this.#now()) {
+        return this.getTimes(uid, now).some(time =>
+            !(before && isSame(time, before)) && getOverlap(time, after.start, after.end ?? now) > 0);
+    }
+
+    /**
+     * Replaces a period given by getTimes() by { start, end }. Without `before` it is added,
+     * without `after` deleted. A running one goes on when `end` is null, else it is stopped.
+     * Returns "saved", or "missing" when it was changed elsewhere meanwhile.
+     */
+    async changeTime(uid, before, after) {
+        const now = this.#now();
+        let result = 'missing';
+        await this.#stopThenMerge(async () => {
+            const task = this.getTask(uid);
+            if (!task) return [];
+            if (!before) {
+                const todo = createSlice(task.title, uid, after.start);
+                writePeriods(todo, [after]);
+                await this.#create(todo);
+                result = 'saved';
+                return [uid];
+            }
+            let replacement = after;
+            // a merge which was interrupted leaves some periods in two slices
+            for (const id of task.slices.map(slice => slice.uid)) {
+                const todo = await this.#calendar.getTask(id);
+                const slice = todo && readSlice(todo);
+                if (!slice || slice.isLegacy || !toTimes(slice, now).some(time => isSame(time, before))) continue;
+                const others = toTimes(slice, now).filter(time => !isSame(time, before));
+                const periods = replacement ? [...others, replacement] : others;
+                if (periods.length === 0) {
+                    await this.#calendar.deleteTask(id);
+                    this.#todos.delete(id);
+                } else {
+                    if (replacement && replacement.end === null) restart(todo, replacement.start, now);
+                    else writePeriods(todo, periods);
+                    await this.#calendar.updateTask(todo);
+                    this.#todos.set(id, todo);
+                }
+                replacement = null;
+                result = 'saved';
+            }
+            return [uid];
+        });
+        return result;
     }
 
     /** Starts a task, once the other ones are stopped unless isParallel. */

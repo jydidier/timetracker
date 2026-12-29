@@ -17,6 +17,7 @@ import { setupSettingsDialog } from './settingsdialog.js';
 import { setupTaskDialog } from './taskdialog.js';
 import { setupTaskList } from './tasklist.js';
 import { TaskManager } from './taskmanager.js';
+import { setupTimesDialog } from './timesdialog.js';
 /* provided by each application, see docs/ARCHITECTURE.md */
 import { i18n, notifyError, setupPage, storage } from '../platform/platform.js';
 
@@ -58,6 +59,7 @@ const list = setupTaskList(document.getElementById('taskList'), manager, {
     stop: ({ uid }) => attempt(manager.stop(uid)),
     edit: (task) => openTask({ task }),
     report: openReport,
+    times: setupTimesDialog(manager),
     add: (parent) => openTask({ parent }),
     remove: (task) => { if (confirmRemoval(task)) attempt(manager.remove(task.uid)); }
 });

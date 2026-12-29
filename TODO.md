@@ -104,7 +104,7 @@ Found meanwhile:
   `Content-Security-Policy`. Unneeded permissions are gone.
 
 - [x] Zimbra drops `DTSTART` when a task has no `DUE`, as the running slices of 0.7 and 0.8.0
-  did: their time stayed at zero. Fixed in 0.8.1; the starts already lost cannot be recovered.
+  did: their time stayed at zero. Fixed in 0.8.1; the starts already lost can only be entered again by hand.
 
 ## 5. The data model
 
@@ -128,7 +128,7 @@ calendar, can come later as an option.
 
 ### Essential
 
-- [ ] **List of the slices of a task, which can be edited, added and deleted.** Forgetting to
+- [x] **List of the slices of a task, which can be edited, added and deleted** (0.11.0). Forgetting to
   start or stop is the most common mistake: without this, the figures cannot be trusted.
 - [x] **Totals per day, week, month and year**, for each task and for all of them,
   with the current ones one click away (0.9.2).

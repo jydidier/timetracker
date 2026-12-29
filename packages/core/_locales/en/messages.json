@@ -251,6 +251,54 @@
     "help5": {
         "message": "The Report button generates an Excel file with the times of each task, the time by day and each period of work."
     },
+    "timesButton": {
+        "message": "Recorded times"
+    },
+    "timesHeader": {
+        "message": "Recorded times"
+    },
+    "addTime": {
+        "message": " Add a time"
+    },
+    "editTime": {
+        "message": "Correct this time"
+    },
+    "deleteTime": {
+        "message": "Delete this time"
+    },
+    "cancelButton": {
+        "message": "Cancel"
+    },
+    "showMore": {
+        "message": "Show more"
+    },
+    "unknownStart": {
+        "message": "unknown start"
+    },
+    "stillRunning": {
+        "message": "running"
+    },
+    "timeEndHelp": {
+        "message": "Leave it empty to keep the task running, or give the time when you really stopped."
+    },
+    "timeInFuture": {
+        "message": "A recorded time cannot be in the future."
+    },
+    "timeOrder": {
+        "message": "The end has to be after the start."
+    },
+    "confirmOverlap": {
+        "message": "Another recorded time of this task covers a part of this one: it will be counted twice. Save anyway?"
+    },
+    "confirmTimeDeletion": {
+        "message": "Delete this recorded time?"
+    },
+    "timeMissing": {
+        "message": "This time was changed elsewhere in the meantime. Check the list and try again."
+    },
+    "help6": {
+        "message": "Forgot to start or stop a task? Its i button, then \"Recorded times\", let you add, correct or delete a time."
+    },
     "confirmOverwrite": {
         "message": "This task was changed elsewhere in the meantime. Replace that change with yours?"
     },

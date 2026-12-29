@@ -192,14 +192,24 @@ export const isMergeable = (todo) => {
     return Boolean(slice) && !slice.isLegacy && todo.status === COMPLETED && slice.end > slice.start && !todo.description;
 };
 
-/** Adds the periods of other slices to the first one, each once. */
-export const mergeSlices = (todo, others) => {
-    const periods = new Map([todo, ...others].flatMap(slice => readSlice(slice).periods)
-        .map(period => [`${toUtc(period.start)}/${toUtc(period.end)}`, period]));
-    const sorted = Array.from(periods).sort(([, a], [, b]) => a.start - b.start || a.end - b.end);
+/** Ends a slice with these periods of work, each kept once. */
+export const writePeriods = (todo, periods) => {
+    const unique = new Map(periods.map(period => [`${toUtc(period.start)}/${toUtc(period.end)}`, period]));
+    const sorted = Array.from(unique).sort(([, a], [, b]) => a.start - b.start || a.end - b.end);
     setStart(todo, sorted[0][1].start);
     complete(todo, Math.max(...sorted.map(([, { end }]) => end)));
-    setProperty(todo, PERIODS, 'text', sorted.map(([text]) => text).join('/'));
+    todo.data[1] = todo.data[1].filter(([name]) => name !== PERIODS);
+    if (sorted.length > 1) setProperty(todo, PERIODS, 'text', sorted.map(([text]) => text).join('/'));
+};
+
+/** Adds the periods of other slices to the first one. */
+export const mergeSlices = (todo, others) =>
+    writePeriods(todo, [todo, ...others].flatMap(slice => readSlice(slice).periods));
+
+/** Changes when a running slice started. */
+export const restart = (todo, start, now) => {
+    setStart(todo, start);
+    setEnd(todo, now);
 };
 
 /** Rewrites a slice of the former versions. False if it is not one. */
