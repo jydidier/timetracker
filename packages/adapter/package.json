@@ -1,0 +1,16 @@
+{
+  "name": "@timetracker/adapter",
+  "private": true,
+  "description": "Provides the calendar API of timetracker-thunderbird on top of CalDAV",
+  "license": "MPL-2.0",
+  "type": "module",
+  "exports": {
+    "./client": "./src/client/index.js",
+    "./node": "./src/node/index.js"
+  },
+  "dependencies": {
+    "@timetracker/core": "*",
+    "ical.js": "^2.2.1",
+    "tsdav": "^2.5.3"
+  }
+}
