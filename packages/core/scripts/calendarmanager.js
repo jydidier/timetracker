@@ -5,46 +5,54 @@
  */
 
 /* Tasks of the chosen calendar, whatever the platform which provides them. */
+
+import { Component } from './jcal.js';
 import { calendars, items } from '../platform/platform.js';
 
-class CalendarManager {
+const asTodo = ({ formats, item }) => new Component(formats?.jcal ?? item).first('vtodo');
+
+export class CalendarManager {
     #id = null;
 
-    constructor(id) {
-        this.#id = id;
+    setId(id) { this.#id = id; }
+
+    /** Whether the calendar still exists, and its account answers. */
+    async isAvailable() {
+        return (await calendars.query({})).some(({ id }) => id === this.#id);
     }
 
-    setId(id) {
-        this.#id = id;
-    }
-
-    async getCalendars(capability) {
-        return await calendars.query(capability);
-    }
-
-    /* every calendar when none has been chosen */
     async getTasks() {
-        const query = { type: 'task', returnFormat: 'jcal' };
-        return await items.query(this.#id ? { ...query, calendarId: this.#id } : query);
+        const found = await items.query({ type: 'task', returnFormat: 'jcal', calendarId: this.#id });
+        return found.map(asTodo).filter(Boolean);
+    }
+
+    /** Latest version of a task, or null if it no longer exists. */
+    async getTask(uid) {
+        try {
+            const item = await items.get(this.#id, uid);
+            return item ? asTodo(item) : null;
+        } catch (error) {
+            if (error.code === 'not-found') return null;
+            throw error;
+        }
     }
 
     /** Returns the identifier of the new task. */
-    async createTask(task) {
-        const { id } = await items.create(this.#id, { type: 'task', format: 'jcal', item: task.data });
+    async createTask(todo) {
+        const { id } = await items.create(this.#id, { type: 'task', format: 'jcal', item: todo.data });
         return id;
     }
 
-    async updateTask(task) {
-        await items.update(this.#id, task.uid, { format: 'jcal', item: task.data });
+    async updateTask(todo) {
+        await items.update(this.#id, todo.uid, { format: 'jcal', item: todo.data });
     }
 
     async deleteTask(uid) {
         await items.remove(this.#id, uid);
     }
 
-    onCreated(callback) { items.onCreated.addListener(callback); }
-    onUpdated(callback) { items.onUpdated.addListener(callback); }
-    onRemoved(callback) { items.onRemoved.addListener(callback); }
+    /** Calls back after any change of any calendar, made here or elsewhere. */
+    onChanged(callback) {
+        for (const event of [items.onCreated, items.onUpdated, items.onRemoved]) event.addListener(callback);
+    }
 }
-
-export {CalendarManager};

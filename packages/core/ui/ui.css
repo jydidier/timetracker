@@ -1,4 +1,4 @@
-/* main layout of our kanban */
+/* main layout */
 
 body {
     margin: 0;
@@ -10,14 +10,6 @@ body {
 .required::after {
     content: " * ";
     color: darkred;
-}
-
-details {
-    font-size: 110%;
-}
-
-details > summary {
-    font-size: 110%;
 }
 
 .task-list {
@@ -34,7 +26,14 @@ details > summary {
 }
 
 .task-item {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
+
+.task-item .duration {
+    font-variant-numeric: tabular-nums;
+}
+
 .license-text {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -42,4 +41,8 @@ details > summary {
 
 .d-contents {
     display: contents;
+}
+
+#taskList > .task-list {
+    padding-left: 0;
 }

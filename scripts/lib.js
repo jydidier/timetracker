@@ -20,8 +20,7 @@ const LIBRARIES = {
     'bootstrap-icons': {
         'font/bootstrap-icons.min.css': 'bootstrap-icons.min.css',
         'font/fonts': 'fonts'
-    },
-    dompurify: { 'dist/purify.min.js': 'purify.min.js' }
+    }
 };
 
 /* VENDOR.md tells the reviewers of the add-on where the files come from. */

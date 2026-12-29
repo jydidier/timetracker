@@ -43,14 +43,6 @@
         "message": "Intitulé",
         "description": "Nom du champ donnant l'intitulé d'une tâche"
     },
-    "startDateField": {
-        "message": "Début",
-        "description": "Nom du champ de la date de début"
-    },
-    "dueDateField": {
-        "message": "Fin",
-        "description": "Nom du champ de la date de fin"
-    },
     "descriptionField": {
         "message": "Description",
         "description": "Nom du champ description"
@@ -63,12 +55,8 @@
         "message": "Enregistrer",
         "description": "Nom du bouton enregistrer"
     },
-    "applyButton": {
-        "message": "Appliquer",
-        "description": "Nom du bouton appliquer"
-    },
     "updateFrequencyField": {
-        "message": "Fréquence de mise à jour",
+        "message": "Enregistrer la durée des tâches en cours toutes les",
         "description": "Label pour le champ de fréquence de mise à jour"
     },
     "none": {
@@ -107,28 +95,24 @@
         "message": "Seulement les calendriers supportant les tâches",
         "description": "Label pour les calendriers supportant les tâches"
     },
-    "allCalendarsLabel": {
-        "message": "Tous les calendriers ci-dessous",
-        "description": "Label pour la bascule concernant tous les calendriers"
-    },
     "helpHeader": {
-        "message": "Comment utiliser timetracker ?",
+        "message": "Comment utiliser TimeTracker ?",
         "description": "En tête de la fenêtre d'aide"
     },
     "help1": {
-        "message": "",
+        "message": "Choisissez un calendrier dans les paramètres, puis créez des tâches. Le bouton + d'une tâche lui ajoute une sous-tâche.",
         "description": "First paragraph of help modal dialog"
     },
     "help2": {
-        "message": "",
+        "message": "Démarrez et arrêtez une tâche avec son premier bouton. Le temps affiché comprend celui de ses sous-tâches. Une tâche continue même si cette page est fermée.",
         "description": "Second paragraph of help modal dialog"
     },
     "help3": {
-        "message": "",
+        "message": "Chaque période de travail est enregistrée dans le calendrier comme une tâche terminée, de catégorie « timetracker ». Ne les supprimez pas : elles contiennent le temps passé.",
         "description": "Third paragraph of help modal dialog"
     },
     "confirmDeletionMessage": {
-        "message": "Voulez vous vraiment supprimer cette tâche ?",
+        "message": "Supprimer cette tâche avec ses sous-tâches et le temps enregistré ?",
         "description": "Message de confirmation pour la suppression d'une tâche"
     },
     "languageCode": {
@@ -146,5 +130,56 @@
     "menuItem": {
         "message": "Afficher le suivi du temps",
         "description": "Entry of the Tools menu"
+    },
+    "editTaskHeader": {
+        "message": "Modifier la tâche"
+    },
+    "addSubtaskHeader": {
+        "message": "Nouvelle sous-tâche"
+    },
+    "deleteTaskButton": {
+        "message": "Supprimer la tâche"
+    },
+    "startButton": {
+        "message": "Démarrer"
+    },
+    "stopButton": {
+        "message": "Arrêter"
+    },
+    "timersPart": {
+        "message": "Chronomètres"
+    },
+    "parallelTimersLabel": {
+        "message": "Plusieurs tâches peuvent s'exécuter en même temps (leurs durées s'additionnent)"
+    },
+    "readOnly": {
+        "message": "lecture seule"
+    },
+    "noCalendar": {
+        "message": "Choisissez le calendrier qui contiendra les tâches et le temps passé."
+    },
+    "calendarMissing": {
+        "message": "Le calendrier choisi est introuvable. Il a peut-être été supprimé, ou son compte ne répond pas."
+    },
+    "legacySlices": {
+        "message": "Une version précédente a enregistré des durées avec des dates fausses. Elles sont affichées corrigées, et doivent être converties dans le calendrier. Durées concernées :"
+    },
+    "convertButton": {
+        "message": "Convertir"
+    },
+    "subtasksLabel": {
+        "message": "Sous-tâches :"
+    },
+    "timeLabel": {
+        "message": "Temps :"
+    },
+    "confirmOverwrite": {
+        "message": "Cette tâche a été modifiée ailleurs entre-temps. Remplacer cette modification par la vôtre ?"
+    },
+    "taskMissing": {
+        "message": "Cette tâche n'existe plus."
+    },
+    "confirmCalendarChange": {
+        "message": "Les tâches en cours seront arrêtées. Changer de calendrier ?"
     }
 }

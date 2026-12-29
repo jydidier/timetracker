@@ -102,12 +102,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### DOMPurify
-
-<https://github.com/cure53/DOMPurify>, Cure53 and other contributors. Available under
-Apache-2.0 or MPL-2.0; used here under MPL-2.0, whose text is in the `LICENSE`
-file.
-
 ### HTML-Internationalization
 
 <https://github.com/erosman/HTML-Internationalization>, by erosman.

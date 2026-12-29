@@ -86,14 +86,14 @@ When calling Gradle directly, `-PtimetrackerKeystore=<path>` does the same.
 For each release:
 
 1. Raise the version in the `package.json` at the root, then run `npm install`.
-   Android derives its `versionCode` from it: 0.6.0 gives 600.
+   Android derives its `versionCode` from it: 0.7.0 gives 700.
 2. Run `npm run release:android`. The files named `-release.apk` in
    `apps/android/android/app/build/outputs/apk/release/` are signed; the name
    ends with `-release-unsigned.apk` when the key was not found.
 3. Publish them:
 
 ```
-gh release create android-v0.6.0 --title "timetracker-android 0.6.0" \
+gh release create android-v0.7.0 --title "timetracker-android 0.7.0" \
     apps/android/android/app/build/outputs/apk/release/*-release.apk
 ```
 

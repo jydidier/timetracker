@@ -43,14 +43,6 @@
         "message": "Title",
         "description": "Name of the title field of a task"
     },
-    "startDateField": {
-        "message": "Start",
-        "description": "Name of the task start date field"
-    },
-    "dueDateField": {
-        "message": "Due date",
-        "description": "Name of the due date field of a task"
-    },
     "descriptionField": {
         "message": "Description",
         "description": "Name of the description field"
@@ -63,12 +55,8 @@
         "message": "Save",
         "description": "Name of the save button"
     },
-    "applyButton": {
-        "message": "Apply",
-        "description": "Name of the apply button"
-    },
     "updateFrequencyField": {
-        "message": "Update frequency",
+        "message": "Save the time of the running tasks every",
         "description": "Label for update frequency field"
     },
     "none": {
@@ -107,28 +95,24 @@
         "message": "Only calendars managing tasks",
         "description": "Label for checking calendar capabilities"
     },
-    "allCalendarsLabel": {
-        "message": "All calendars below",
-        "description": "Label for all calendars switch"
-    },
     "helpHeader": {
-        "message": "How to use the Kanban board",
+        "message": "How to use the time tracker",
         "description": "Header of the help modal dialog"
     },
     "help1": {
-        "message": "",
+        "message": "Choose a calendar in the settings, then create tasks. The + button of a task adds a subtask.",
         "description": "First paragraph of help modal dialog"
     },
     "help2": {
-        "message": "",
+        "message": "Start and stop a task with its first button. The time shown includes the one of its subtasks. A task keeps running when this page is closed.",
         "description": "Second paragraph of help modal dialog"
     },
     "help3": {
-        "message": "",
+        "message": "Each period of work is stored in the calendar as a completed task, with the category \"timetracker\". Do not delete them: they hold the time spent.",
         "description": "Third paragraph of help modal dialog"
     },
     "confirmDeletionMessage": {
-        "message": "Are your sure to remove this task?",
+        "message": "Delete this task with its subtasks and the time recorded?",
         "description": "Task removal confirmation message"
     },
     "languageCode": {
@@ -146,5 +130,56 @@
     "menuItem": {
         "message": "Display the time tracker",
         "description": "Entry of the Tools menu"
+    },
+    "editTaskHeader": {
+        "message": "Edit the task"
+    },
+    "addSubtaskHeader": {
+        "message": "New subtask"
+    },
+    "deleteTaskButton": {
+        "message": "Delete the task"
+    },
+    "startButton": {
+        "message": "Start"
+    },
+    "stopButton": {
+        "message": "Stop"
+    },
+    "timersPart": {
+        "message": "Timers"
+    },
+    "parallelTimersLabel": {
+        "message": "Several tasks can run at the same time (their times add up)"
+    },
+    "readOnly": {
+        "message": "read-only"
+    },
+    "noCalendar": {
+        "message": "Choose the calendar which will hold the tasks and the time spent on them."
+    },
+    "calendarMissing": {
+        "message": "The chosen calendar cannot be found. It may have been deleted, or its account does not answer."
+    },
+    "legacySlices": {
+        "message": "A former version recorded times with wrong dates. They are shown corrected, and have to be converted in the calendar. Times concerned:"
+    },
+    "convertButton": {
+        "message": "Convert"
+    },
+    "subtasksLabel": {
+        "message": "Subtasks:"
+    },
+    "timeLabel": {
+        "message": "Time:"
+    },
+    "confirmOverwrite": {
+        "message": "This task was changed elsewhere in the meantime. Replace that change with yours?"
+    },
+    "taskMissing": {
+        "message": "This task no longer exists."
+    },
+    "confirmCalendarChange": {
+        "message": "The running tasks will be stopped. Change the calendar?"
     }
 }

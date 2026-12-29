@@ -1,244 +1,243 @@
-/** this class should manage all that is related to tasks */
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
 
-import * as JCAL from './jcal.js';
+/* Tasks of a calendar with their time slices. No access to the page. */
 
-class TaskManager extends EventTarget {
-    #tasks = new Map();
-    #taskTree = new Map();
-    #calId = null;
-    #calendarManager;
-    #intervalId;
+import {
+    convertLegacy, createSlice, createTask, getDuration, getParent, readSlice, saveProgress, stopSlice
+} from './slices.js';
 
-    constructor() { 
-        super();
-        this.#intervalId = 0;
-    }
+const text = (value) => (value ?? '').replaceAll('\r\n', '\n');
 
-    setCalendarManager(cm) {
-        this.#calendarManager = cm;
-    }
-
-    async startTask(uid) {
-        this.stopTask(uid);
-        let newTask = this.getTask();
-        let parentTask = this.getTask(uid);
-
-        await this.saveTask(newTask, {
-            summary : parentTask.summary,
-            status: 'IN-PROCESS',
-            dtstart: this.#getDate(),
-            due: this.#getDate(),
-            relatedTo: uid,
-            xIcanbanParent: uid,
-            running: true
-        });
-    }
-
-    setUpdateFrequency(f) {
-        if (this.#intervalId) {
-            clearInterval(this.#intervalId);
-        } 
-
-        if (parseInt(f) === -1) 
-            return ; 
-
-        const self = this;
-        this.#intervalId = setInterval(() => {
-            self.#tasks.forEach((item) => {
-                if (item.running) {
-                    self.saveTask(item, {
-                        due: this.#getDate()
-                    });
-                }
-            });
-            self.#emitUpdate();
-        }, parseInt(f));
-    }
-
-    async stopTask(uid) {
-        this.#tasks.get(uid).timeSlices.forEach(async (item) => {
-            if (item.running) {
-                await this.saveTask(item, {
-                    due: this.#getDate(),
-                    status: 'COMPLETED',
-                    running: false
-                });
-            }
-        });
-    }
-
-    getTask(uid) {
-        if (uid !== undefined && this.#tasks.has(uid))
-            return this.#tasks.get(uid);
-        else 
-            return new JCAL.Todo();
-    }
-
-    async saveTask(task, updateObject) {
-        if (updateObject !== undefined) 
-            Object.assign(task, updateObject); 
-
-
-        if (task.uid === null) {
-            if (this.#calendarManager) {
-                let result = await this.#calendarManager.createTask(task);
-                task.uid = result;
-            } else {
-                return;
-            }
-        } else {
-            if (this.#calendarManager) {
-                await this.#calendarManager.updateTask(task);
-            }
-        }
-
-        console.log({task});
-
-        this.#tasks.set(task.uid, task);
-        if (task.relatedTo ?? task.xIcanbanParent) {
-            let parentTask = this.#tasks.get(task.relatedTo ?? task.xIcanbanParent);
-            if (task.status !== 'NEEDS-ACTION') {
-                parentTask.timeSlices.set(task.uid, task);
-            } else {
-                parentTask.children.set(task.uid, task);                        
-            }
-        } else {
-            task.timeSlices = new Map();
-            task.children = new Map();
-            this.#taskTree.set(task.uid, task);
-        }
-    }
-
-
-
-    updateTask(uid, obj) {
-        let task = this.#tasks.get(uid);
-        Object.assign(task,obj);
-        if (task === undefined) 
-            return;
-        if (this.#calendarManager) this.#calendarManager.updateTask(task);
-    }
-
-
-    deleteTask(uid) {
-        let task = this.#tasks.get(uid);
-        if (task === undefined)
-            return ;
-
-        task.timeSlices.forEach((item) => {
-            this.#tasks.delete(item.uid);
-            if (this.#calendarManager) 
-                this.#calendarManager.deleteTask(item.uid);
-            //this.#emitDeleted(item);
-        });
-        task.children.forEach((item) => {
-            deleteTask(item)
-        });
-
-        if (task.relatedTo ?? task.xIcanbanParent) {
-            let parent = this.#tasks.get(task.relatedTo ?? task.xIcanbanParent);
-            parent.children.delete(uid);
-        } else {
-            this.#taskTree.delete(uid);
-        }
-
-        this.#tasks.delete(uid);
-        if (this.#calendarManager)
-            this.#calendarManager.deleteTask(uid);
-    }
-
-
-    getElapsedTime(uid) {
-        let self = this;
-        let task = this.#tasks.get(uid);
-        if (!task) return;
-
-        let duration = 0;
-        task.timeSlices.forEach((item) => {
-            if (item.running) {
-                duration += new Date(this.#getDate()) - new Date(item.dtstart);
-            } else {
-                duration += new Date(item.due) - new Date(item.dtstart);
-            }
-        });
-
-        task.children.forEach((item) => {
-            duration += this.getElapsedTime(item.uid);
-        });
-        return duration;
-    }
-
-    getTaskMap() {
-        return this.#taskTree;
-    }
-
-    getTasks() {
-        return this.#tasks;
-    }
-
-    asTodo(item) {
-        if (item.formats){
-            const cmp = new JCAL.Component(item.formats.jcal);
-            return cmp.first('vtodo');
-        }
-        if (item.format === 'jcal') {
-            const cmp = new JCAL.Component(item.item);
-            return cmp.first('vtodo');
-        }
-        return null;
-    }
-
-
-    async refreshAllTasks() {
-        if (!this.#calendarManager) return ;
-        const todoStack = [];
-        this.#taskTree.clear();
-        this.#tasks.clear();
-
-        let items = await this.#calendarManager.getTasks();
-
-        items.forEach(item => {
-            let todo = this.asTodo(item);
-            todo.children = new Map();
-            todo.timeSlices = new Map();                                                                 
-            this.#tasks.set(todo.uid, todo);
-
-            if (todo.relatedTo || todo.xIcanbanParent) {
-                todoStack.push(todo);
-            } else {
-                this.#taskTree.set(todo.uid, todo);
-            }
-        });
-
-        todoStack.forEach(elt => {
-            if (elt.relatedTo || elt.xIcanbanParent) {
-                if (elt.status === 'NEEDS-ACTION') {
-                    if (this.#tasks.has(elt.relatedTo ?? elt.xIcanbanParent))
-                        this.#tasks.get(elt.relatedTo ?? elt.xIcanbanParent)
-                            .children.set(elt.uid, elt);
-                } else {
-                    if (this.#tasks.has(elt.relatedTo ?? elt.xIcanbanParent))
-                        this.#tasks.get(elt.relatedTo ?? elt.xIcanbanParent)
-                            .timeSlices.set(elt.uid, elt);
-                }
-            }
-        });
-    }
-
-    #getDate() {
-        let date = new Date();
-        return String(date.getFullYear()).padStart(4,"0") + "-" +
-            String(date.getMonth()).padStart(2,"0") + "-" +
-            String(date.getDate()).padStart(2,"0") + "T" +
-            String(date.getHours()).padStart(2,"0") + ":" +
-            String(date.getMinutes()).padStart(2,"0") + ":" +
-            String(date.getSeconds()).padStart(2,"0");
-    };
-
-    #emitUpdate() {
-        this.dispatchEvent(new CustomEvent("update"));
-    }
-
+const FIELDS = {
+    title: { read: todo => text(todo.summary), write: (todo, value) => { todo.summary = value; } },
+    description: { read: todo => text(todo.description), write: (todo, value) => { todo.description = value; } }
 };
 
-export {TaskManager};
+/**
+ * calendar: see calendarmanager.js. Emits "change" after each operation, even a failed
+ * one. The calendar is always written first: what is shown is what is stored.
+ *
+ * A task is { uid, title, description, parent, children, slices }.
+ */
+export class TaskManager extends EventTarget {
+    #calendar;
+    #now;
+    #todos = new Map(); // identifier -> jCal task, slices included
+    #tasks = new Map();
+    #roots = [];
+    #queue = Promise.resolve();
+
+    /** Whether several tasks may run at once. */
+    isParallel = false;
+
+    constructor(calendar, { now = Date.now } = {}) {
+        super();
+        this.#calendar = calendar;
+        this.#now = now;
+    }
+
+    get roots() { return this.#roots; }
+    getTask(uid) { return this.#tasks.get(uid); }
+
+    #slices() { return Array.from(this.#tasks.values()).flatMap(({ slices }) => slices); }
+    hasRunning() { return this.#slices().some(({ isRunning }) => isRunning); }
+    countLegacy() { return this.#slices().filter(({ isLegacy }) => isLegacy).length; }
+
+    isRunning(uid) { return this.getTask(uid)?.slices.some(({ isRunning }) => isRunning) ?? false; }
+
+    /** Time spent on a task and on its subtasks, in milliseconds. */
+    getElapsedTime(uid, now = this.#now()) {
+        const { slices, children } = this.getTask(uid) ?? { slices: [], children: [] };
+        return slices.reduce((sum, slice) => sum + getDuration(slice, now), 0)
+            + children.reduce((sum, child) => sum + this.getElapsedTime(child.uid, now), 0);
+    }
+
+    /* One at a time: neither a double click nor a refresh may overlap a change. */
+    #enqueue(operation) {
+        const result = this.#queue.then(async () => {
+            try {
+                return await operation();
+            } finally {
+                this.#arrange();
+                this.dispatchEvent(new Event('change'));
+            }
+        });
+        this.#queue = result.catch(() => {});
+        return result;
+    }
+
+    #parentTitle(todo) { return this.#todos.get(getParent(todo))?.summary; }
+
+    #arrange() {
+        const now = this.#now();
+        this.#tasks = new Map();
+        const slices = [];
+        for (const [uid, todo] of this.#todos) {
+            const slice = readSlice(todo, { parentTitle: this.#parentTitle(todo), now });
+            if (slice) {
+                slices.push({ uid, parent: getParent(todo), ...slice });
+            } else {
+                this.#tasks.set(uid, {
+                    uid, title: FIELDS.title.read(todo), description: FIELDS.description.read(todo),
+                    parent: getParent(todo), children: [], slices: []
+                });
+            }
+        }
+        for (const slice of slices) this.#tasks.get(slice.parent)?.slices.push(slice);
+
+        // a task is shown at the top when its parent is missing, or is one of its own subtasks
+        this.#roots = [];
+        for (const task of this.#tasks.values()) {
+            const parent = this.#tasks.get(task.parent);
+            const isLoop = (ancestor) => {
+                const seen = new Set();
+                for (; ancestor && !seen.has(ancestor); ancestor = this.#tasks.get(ancestor.parent)) {
+                    if (ancestor === task) return true;
+                    seen.add(ancestor);
+                }
+                return false;
+            };
+            if (!parent || isLoop(parent)) this.#roots.push(task);
+            else parent.children.push(task);
+        }
+        // the calendars give them in any order, which changes after an edit
+        const byTitle = (a, b) => a.title.localeCompare(b.title) || (a.uid < b.uid ? -1 : 1);
+        for (const list of [this.#roots, ...Array.from(this.#tasks.values(), ({ children }) => children)]) {
+            list.sort(byTitle);
+        }
+    }
+
+    async #create(todo) {
+        todo.uid = await this.#calendar.createTask(todo);
+        this.#todos.set(todo.uid, todo);
+        return todo.uid;
+    }
+
+    /* Starts from the stored version, which may have changed; `change` returns false to leave it. */
+    async #modify(uid, change) {
+        const todo = await this.#calendar.getTask(uid);
+        if (!todo) {
+            this.#todos.delete(uid);
+            return false;
+        }
+        const isChanged = change(todo) !== false;
+        if (isChanged) await this.#calendar.updateTask(todo);
+        this.#todos.set(uid, todo);
+        return isChanged;
+    }
+
+    refresh() {
+        return this.#enqueue(async () => {
+            const todos = await this.#calendar.getTasks();
+            this.#todos = new Map(todos.map(todo => [todo.uid, todo]));
+        });
+    }
+
+    /** Forgets the tasks, when their calendar is no longer the chosen one. */
+    clear() {
+        return this.#enqueue(async () => { this.#todos = new Map(); });
+    }
+
+    /** Creates a task, or a subtask when `parent` is given. Returns its identifier. */
+    create(fields) {
+        return this.#enqueue(() => this.#create(createTask(fields, this.#now())));
+    }
+
+    /**
+     * Writes the fields which differ between `before`, what the user was shown, and `after`.
+     * mayOverwrite() is asked when one of them was also changed elsewhere meanwhile.
+     * Returns "saved", "refused" or "missing".
+     */
+    edit(uid, before, after, mayOverwrite = () => false) {
+        const changed = Object.keys(after).filter(name => after[name] !== before[name]);
+        if (changed.length === 0) return Promise.resolve('saved');
+        return this.#enqueue(async () => {
+            let isRefused = false;
+            await this.#modify(uid, todo => {
+                const isConflict = changed.some(name =>
+                    ![before[name], after[name]].includes(FIELDS[name].read(todo)));
+                isRefused = isConflict && !mayOverwrite();
+                if (isRefused) return false;
+                changed.forEach(name => FIELDS[name].write(todo, after[name]));
+            });
+            if (!this.#todos.has(uid)) return 'missing';
+            return isRefused ? 'refused' : 'saved';
+        });
+    }
+
+    async #stop(slices, now) {
+        for (const { uid } of slices.filter(({ isRunning }) => isRunning)) {
+            await this.#modify(uid, todo => stopSlice(todo, now));
+        }
+    }
+
+    /** Starts a task, once the other ones are stopped unless isParallel. */
+    start(uid) {
+        const now = this.#now(); // when the user asked, not when the server answered
+        return this.#enqueue(async () => {
+            const task = this.getTask(uid);
+            if (!task) return;
+            if (!this.isParallel) {
+                await this.#stop(this.#slices().filter(slice => slice.parent !== uid), now);
+            }
+            if (!this.isRunning(uid)) await this.#create(createSlice(task.title, uid, now));
+        });
+    }
+
+    stop(uid) {
+        const now = this.#now();
+        return this.#enqueue(() => this.#stop(this.getTask(uid)?.slices ?? [], now));
+    }
+
+    stopAll() {
+        const now = this.#now();
+        return this.#enqueue(() => this.#stop(this.#slices(), now));
+    }
+
+    /** Writes the current duration of the running slices, for the other applications. */
+    saveProgress() {
+        return this.#enqueue(async () => {
+            for (const { uid, isRunning } of this.#slices()) {
+                if (isRunning) await this.#modify(uid, todo => saveProgress(todo, this.#now()));
+            }
+        });
+    }
+
+    /** Identifiers of what is deleted with a task, itself included and last. */
+    #family(task) {
+        return [...task.children.flatMap(child => this.#family(child)), ...task.slices.map(({ uid }) => uid), task.uid];
+    }
+
+    /** Number of subtasks of a task, at any level. */
+    countSubtasks(uid) {
+        return (this.getTask(uid)?.children ?? []).reduce((sum, child) => sum + 1 + this.countSubtasks(child.uid), 0);
+    }
+
+    /** Deletes a task with its subtasks and slices. After a failure, it can be asked again. */
+    remove(uid) {
+        return this.#enqueue(async () => {
+            const task = this.getTask(uid);
+            if (!task) return;
+            for (const id of this.#family(task)) {
+                // it may have been deleted elsewhere
+                if (await this.#calendar.getTask(id)) await this.#calendar.deleteTask(id);
+                this.#todos.delete(id);
+            }
+        });
+    }
+
+    /** Repairs the slices of the former versions in the calendar. */
+    convertLegacy() {
+        return this.#enqueue(async () => {
+            for (const { uid, isLegacy } of this.#slices()) {
+                if (!isLegacy) continue;
+                await this.#modify(uid, todo =>
+                    convertLegacy(todo, { parentTitle: this.#parentTitle(todo), now: this.#now() }));
+            }
+        });
+    }
+}

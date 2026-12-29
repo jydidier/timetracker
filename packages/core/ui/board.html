@@ -17,7 +17,7 @@
                     <div class="container-fluid">
                         <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#settingsModal" data-i18n="settingsButton"><i class="bi-gear-fill"></i></button>
                         
-                        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#taskModal" data-i18n="newTaskButton"><i class="bi-calendar-plus-fill"></i></button>
+                        <button class="btn btn-outline-secondary" id="newTask" disabled data-i18n="newTaskButton"><i class="bi-calendar-plus-fill"></i></button>
                         <button class="btn btn-outline-secondary" data-i18n="refreshButton" id="refreshButton"><i class="bi-arrow-clockwise"></i></button>
                         <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#helpModal" data-i18n="helpButton"><i class="bi-question-circle-fill"></i></button>
                         <!-- filled by the platform, if needed -->
@@ -29,8 +29,10 @@
             <!-- filled by the platform, when tasks are missing -->
             <div id="platformStatus" role="status"></div>
 
-            <div id="taskList" class="row h-100" >
-            </div>
+            <!-- what prevents from using the page, or has to be decided -->
+            <div id="notice" role="status"></div>
+
+            <div id="taskList"></div>
         </div>
 
         <!-- modal for setting-->
@@ -42,16 +44,20 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <form id="settingsForm" class="needs-validation">
+                        <form id="settingsForm">
                             <h5 data-i18n="calendarsFilter"></h5>
                             <div class ="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" role="switch" id="calendarCapability" checked/>
-                                <label class="form-check-label" for="calendarBehaviour" data-i18n="calendarCapabilityLabel"></label>
+                                <label class="form-check-label" for="calendarCapability" data-i18n="calendarCapabilityLabel"></label>
                             </div>
                             <div id="calendarList">
 
                             </div>
-                            <h5 data-i18n="updateFrequencyPart"></h5>
+                            <h5 class="mt-3" data-i18n="timersPart"></h5>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" role="switch" id="parallelTimers"/>
+                                <label class="form-check-label" for="parallelTimers" data-i18n="parallelTimersLabel"></label>
+                            </div>
                             <div class="mb-3">
                                 <label for="updateFrequency" class="form-label" data-i18n="updateFrequencyField"></label>
                                 <select class="form-select" id="updateFrequency" name="updateFrequency" required>
@@ -69,7 +75,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="closeButton"></button>
-                        <button type="button" class="btn btn-primary" id="saveSettings" data-i18n="saveButton"></button>
+                        <button type="submit" form="settingsForm" class="btn btn-primary" id="saveSettings" data-i18n="saveButton"></button>
                     </div>
                 </div>
             </div>
@@ -80,11 +86,11 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="taskModalLabel" data-i18n="taskModalHeader"></h5>
+                        <h5 class="modal-title" id="taskModalLabel"></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <form id="taskForm" class="needs-validation">
+                        <form id="taskForm">
                             <div class="mb-3">
                                 <label for="taskTitle" class="form-label required" data-i18n="titleField"></label>
                                 <input type="text" class="form-control" id="taskTitle" name="title" required/>
@@ -97,7 +103,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="closeButton"></button>
-                        <button type="button" class="btn btn-primary" id="saveTask" data-i18n="saveButton"></button>
+                        <button type="submit" form="taskForm" class="btn btn-primary" id="saveTask" data-i18n="saveButton"></button>
                     </div>
                 </div>
             </div>
@@ -139,7 +145,6 @@
         </div>
 
         <script src="../vendor/bootstrap.bundle.min.js" defer></script>
-        <script src="../vendor/purify.min.js" defer></script>
         <script src="../scripts/timetracker.js" type="module" defer></script>
     </body>
 </html>

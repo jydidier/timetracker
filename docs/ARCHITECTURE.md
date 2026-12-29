@@ -34,26 +34,51 @@ item, or at least its `id`.
 
 | Script | Role |
 | --- | --- |
-| `timetracker.js` | entry point: list of the tasks, dialogs, timers |
-| `taskmanager.js` | tree of the tasks, time slices, elapsed time; no access to the page, tested in `packages/core/test` |
+| `timetracker.js` | entry point: settings, refresh, notices above the list |
+| `tasklist.js`, `taskdialog.js`, `settingsdialog.js`, `licenses.js` | list and dialogs |
+| `taskmanager.js` | tree of the tasks and operations on them; no access to the page |
+| `slices.js` | rules of the time slices: format, duration, repair of the former ones |
 | `calendarmanager.js` | tasks of the chosen calendar, through the platform |
 | `jcal.js` | jCal model, same file as in iCanban |
-| `licenses.js`, `theme.js`, `toast.js`, `timezone.js`, `i18n.js` | same files as in iCanban |
+| `theme.js`, `licenses.js`, `toast.js`, `timezone.js`, `i18n.js` | same files as in iCanban |
 
 ## How time is stored
 
 Everything is a `VTODO` of the chosen calendar, so that Thunderbird, iCanban and
 CalDAV servers can hold it:
 
-- a **task** is a `VTODO` without parent, a **subtask** has a parent and the
-  status `NEEDS-ACTION`;
-- a **time slice** has a parent and any other status: `IN-PROCESS` while it runs,
-  then `COMPLETED`. It lasts from `DTSTART` to `DUE`.
+- a **task** is an ordinary `VTODO`; a **subtask** has a parent;
+- a **time slice** is a `VTODO` with `X-TIMETRACKER-TYPE:SLICE` and a parent, the task
+  it was spent on. It lasts from `DTSTART` to `DUE`, in UTC. It is running as long as its
+  status is `IN-PROCESS`, then `COMPLETED`.
 
-The parent is in `RELATED-TO`, and in `X-ICANBAN-PARENT` as in iCanban. The time of
-a task is the sum of its slices and of those of its subtasks.
+A running slice has no `DUE`, or the one last saved for the other applications (see the
+settings): its duration is computed from `DTSTART`. The category `timetracker` lets the
+other applications filter the slices out.
 
-Telling slices from subtasks by their status is fragile: see [TODO.md](../TODO.md).
+The parent is in `RELATED-TO`, and in `X-ICANBAN-PARENT` as in iCanban. The time of a task
+is the sum of its slices and of those of its subtasks.
+
+### Slices of the versions up to 0.6
+
+They had no mark, no time zone, and the number of the previous month. `slices.js`
+recognises them (a parent, `IN-PROCESS` or `COMPLETED`, two dates without time zone, and
+the title of the task or a start which is not a round minute) and shows them repaired. The
+calendar is only modified when the user asks for the conversion.
+
+Thunderbird had replaced the dates which do not exist: December 31st, stored as
+`11-31`, became `12-01`, as for January 1st. The creation date decides when it is known;
+otherwise the slice may be a few days late, with its right duration. Slices which were
+never stopped end at the last saved time.
+
+## Changes
+
+`taskmanager.js` runs one operation at a time and writes the calendar first: the page
+shows what is stored. Each change starts from the latest version of the task and only
+writes the fields concerned. If the user edits a field which was changed elsewhere
+meanwhile, a question is asked.
+
+What comes from a calendar is only inserted in the page as text.
 
 ## timetracker-android
 

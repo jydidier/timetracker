@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 // Version of both applications, only written in the package.json of the repository:
-// 0.6.0 gives the code 600, so each part has to stay below 100.
+// 0.7.0 gives the code 700, so each part has to stay below 100.
 def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../../../package.json')).version
 def (major, minor, patch) = appVersion.tokenize('.')*.toInteger()
 

@@ -3,7 +3,6 @@ build. `VENDOR.md`, in each built application, gives the exact files and version
 - Bootstrap (MIT): <https://github.com/twbs/bootstrap>
 - Bootstrap Icons (MIT): <https://github.com/twbs/icons>
 - ical.js (MPL-2.0): <https://github.com/kewisch/ical.js>
-- DOMPurify (Apache-2.0 or MPL-2.0): <https://github.com/cure53/DOMPurify>
 
 Part of the internationalization support was due to the i18n.js script. Its
 original source code and repository can be found there:

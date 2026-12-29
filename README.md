@@ -13,8 +13,8 @@ holds the two applications and what they share:
 It replaces the `timetracker-thunderbird` repository, whose history is part of
 this one, and is organised like [iCanban](https://github.com/jydidier/icanban).
 
-> **Not ready for daily use.** Known bugs write wrong dates and can overwrite or
-> delete tasks. Try it on an empty calendar only, and see [TODO.md](TODO.md).
+> **Young application.** The Android version was never tried on a device. See
+> [TODO.md](TODO.md) for what is missing.
 
 ## Quick start
 
