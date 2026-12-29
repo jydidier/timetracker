@@ -130,12 +130,15 @@ calendar, can come later as an option.
 
 - [ ] **List of the slices of a task, which can be edited, added and deleted.** Forgetting to
   start or stop is the most common mistake: without this, the figures cannot be trusted.
-- [ ] **Totals per day and per week**, and today's total always visible. Today a task only
-  shows the sum of its whole life. Split the slices at midnight.
+- [x] **Totals per day, week, month and year**, for each task and for all of them,
+  with the current ones one click away (0.9.2).
+  The time is split at midnight.
+- [x] Merge the slices of a task and day when it is stopped (0.9.0).
 - [ ] **The running task always visible**: at the top of the page, badge and title of the
   Thunderbird button, permanent notification on Android with a Stop button. Since 0.8.0, its
   row shows the time since its start, next to its total.
-- [ ] **Report** over a period, by task and category, with a CSV export.
+- [x] **Report** as an Excel file: tasks, days and periods of work (0.10.0).
+- [ ] Choose the dates of the report, and group it by category.
 - [ ] **Forgotten timer**: beyond a chosen duration, or after the computer was asleep, ask
   whether to keep, cut or drop the time (`browser.idle` in Thunderbird).
 

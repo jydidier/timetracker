@@ -20,7 +20,8 @@ const LIBRARIES = {
     'bootstrap-icons': {
         'font/bootstrap-icons.min.css': 'bootstrap-icons.min.css',
         'font/fonts': 'fonts'
-    }
+    },
+    'write-excel-file': { 'bundle/write-excel-file.min.js': 'write-excel-file.min.js' }
 };
 
 /* VENDOR.md tells the reviewers of the add-on where the files come from. */

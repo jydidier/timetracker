@@ -104,7 +104,7 @@
         "description": "First paragraph of help modal dialog"
     },
     "help2": {
-        "message": "Start and stop a task with its first button. While it runs, the time since its start is shown before its total. The total includes the time of its subtasks. A task keeps running when this page is closed.",
+        "message": "Start and stop a task with its first button. While it runs, the time since its start is shown. A task keeps running when this page is closed.",
         "description": "Second paragraph of help modal dialog"
     },
     "help3": {
@@ -174,7 +174,82 @@
         "message": "Time:"
     },
     "totalLabel": {
-        "message": "Total:"
+        "message": "Total"
+    },
+    "dayUnit": {
+        "message": "Day"
+    },
+    "weekUnit": {
+        "message": "Week"
+    },
+    "monthUnit": {
+        "message": "Month"
+    },
+    "yearUnit": {
+        "message": "Year"
+    },
+    "dayCurrent": {
+        "message": "Today"
+    },
+    "weekCurrent": {
+        "message": "This week"
+    },
+    "monthCurrent": {
+        "message": "This month"
+    },
+    "yearCurrent": {
+        "message": "This year"
+    },
+    "reportHeader": {
+        "message": "Time spent"
+    },
+    "noTime": {
+        "message": "No time recorded yet."
+    },
+    "help4": {
+        "message": "The total of a task includes its subtasks. Its i button shows the time spent today, this week, this month and this year; the one of all the tasks is above the list. Click on these times for the former days, weeks, months and years, and unfold one to see its tasks. When a task is stopped, its periods of work of the same day are gathered into one task of the calendar; none is lost."
+    },
+    "allTasks": {
+        "message": "All tasks"
+    },
+    "infoButton": {
+        "message": "Time today, this week, this month and this year"
+    },
+    "exportButton": {
+        "message": " Report"
+    },
+    "tasksSheet": {
+        "message": "Tasks"
+    },
+    "daysSheet": {
+        "message": "Days"
+    },
+    "periodsSheet": {
+        "message": "Periods"
+    },
+    "taskColumn": {
+        "message": "Task"
+    },
+    "timeColumn": {
+        "message": "Time"
+    },
+    "ownTimeColumn": {
+        "message": "Without subtasks"
+    },
+    "firstStartColumn": {
+        "message": "First start"
+    },
+    "lastEndColumn": {
+        "message": "Last end"
+    },
+    "startColumn": {
+        "message": "Start"
+    },
+    "endColumn": {
+        "message": "End"
+    },
+    "help5": {
+        "message": "The Report button generates an Excel file with the times of each task, the time by day and each period of work."
     },
     "confirmOverwrite": {
         "message": "This task was changed elsewhere in the meantime. Replace that change with yours?"

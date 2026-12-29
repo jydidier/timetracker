@@ -5,6 +5,7 @@
  */
 
 /* Platform of the core pages, see docs/ARCHITECTURE.md */
+import { registerPlugin } from '@capacitor/core';
 import { createCalendarApi } from '@timetracker/adapter/client';
 import { showMessage } from '@timetracker/core/toast.js';
 import { call, describeError, i18n, loadAccounts } from './backend.js';
@@ -43,6 +44,19 @@ export const { calendars, items } = createCalendarApi(call, { onQueried: showMis
 export const storage = {
     get: async (key) => JSON.parse(localStorage.getItem(key)) ?? undefined,
     set: async (key, value) => localStorage.setItem(key, JSON.stringify(value))
+};
+
+/* in android/app/src/main/java: the web view cannot download what a page generates */
+const FileSaver = registerPlugin('FileSaver');
+
+export const saveFile = async (name, file) => {
+    const url = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener('load', () => resolve(reader.result));
+        reader.addEventListener('error', () => reject(reader.error));
+        reader.readAsDataURL(file);
+    });
+    await FileSaver.save({ name, type: file.type, data: url.slice(url.indexOf(',') + 1) });
 };
 
 export { i18n };

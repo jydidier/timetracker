@@ -7,21 +7,9 @@
 /* List of the tasks. What comes from the calendar is only inserted as text. */
 
 import { i18n } from '../platform/platform.js';
-
-const pad = (value) => String(value).padStart(2, '0');
-
-/** Milliseconds as hh:mm:ss. */
-export const formatDuration = (duration) => {
-    const seconds = Math.floor(duration / 1000);
-    return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map(pad).join(':');
-};
-
-const create = (name, className, content = '') => {
-    const node = document.createElement(name);
-    node.className = className;
-    node.textContent = content;
-    return node;
-};
+import { create, everySecond, formatDuration } from './page.js';
+import { getStart } from './periods.js';
+import { createTimes } from './report.js';
 
 const createButton = (action, icon, color, label) => {
     const button = create('button', `btn btn-sm btn-outline-${color} ${icon}`);
@@ -31,33 +19,52 @@ const createButton = (action, icon, color, label) => {
     return button;
 };
 
-/** actions: { start, stop, edit, remove, add }, each called with a task. */
+/** actions: { start, stop, edit, remove, add, report }, each called with a task. */
 export const setupTaskList = (container, manager, actions) => {
     let shown = null;
-    let durations = new Map(); // identifier -> { total, running }, elements
+    let durations = new Map(); // identifier -> { total, running, times }
+    const unfolded = new Set(); // identifiers of the tasks whose current periods are shown
 
     const createTask = (task) => {
         const item = document.createElement('li');
         const row = create('div', 'd-flex justify-content-between align-items-start');
         const label = create('div', 'task-item');
         label.append(create('b', 'd-block', task.title));
+        // each time stays on one line, with what comes before it
         const total = create('span', 'duration');
+        const totalPart = create('span', 'd-inline-block text-nowrap');
         let running = null;
         if (manager.isRunning(task.uid)) {
             running = create('span', 'duration running');
-            label.append(
-                create('span', 'bi-stopwatch-fill text-danger me-1'), running,
-                create('span', 'text-body-secondary ms-3 me-1', i18n.getMessage('totalLabel'))
-            );
+            const runningPart = create('span', 'd-inline-block text-nowrap me-3');
+            runningPart.append(create('span', 'bi-stopwatch-fill text-danger me-1'), running);
+            label.append(runningPart);
+            totalPart.append(create('span', 'text-body-secondary me-1', i18n.getMessage('totalLabel')));
         }
-        label.append(total);
-        durations.set(task.uid, { total, running });
+        totalPart.append(total);
+        const times = createTimes(manager, task.uid, () => actions.report(manager.getTask(task.uid) ?? task));
+        label.append(totalPart, times.node);
+        durations.set(task.uid, { total, running, times });
+
+        const info = createButton('info', 'bi-info-lg', 'primary', 'infoButton');
+        const showTimes = () => {
+            times.node.hidden = !unfolded.has(task.uid);
+            info.ariaExpanded = String(!times.node.hidden);
+            info.classList.toggle('active', !times.node.hidden);
+        };
+        const toggleTimes = () => {
+            if (!unfolded.delete(task.uid)) unfolded.add(task.uid);
+            times.update();
+            showTimes();
+        };
+        showTimes();
 
         const buttons = create('div', 'd-flex gap-1 flex-shrink-0');
         buttons.append(
             manager.isRunning(task.uid)
                 ? createButton('stop', 'bi-stop-fill', 'danger', 'stopButton')
                 : createButton('start', 'bi-play-fill', 'success', 'startButton'),
+            info,
             createButton('edit', 'bi-pencil-fill', 'primary', 'editTaskHeader'),
             createButton('remove', 'bi-trash3-fill', 'primary', 'deleteTaskButton'),
             createButton('add', 'bi-plus-lg', 'primary', 'addSubtaskHeader')
@@ -65,7 +72,8 @@ export const setupTaskList = (container, manager, actions) => {
         buttons.addEventListener('click', ({ target }) => {
             const action = target.closest('button')?.dataset.action;
             // the description may have changed since the row was made
-            if (action) actions[action](manager.getTask(task.uid) ?? task);
+            if (action === 'info') toggleTimes();
+            else if (action) actions[action](manager.getTask(task.uid) ?? task);
         });
         row.append(label, buttons);
         item.append(row);
@@ -80,10 +88,17 @@ export const setupTaskList = (container, manager, actions) => {
         return list;
     };
 
-    const updateDurations = () => {
+    let day = null;
+    const updateDurations = (isChanged) => {
         const now = Date.now();
-        for (const [uid, { total, running }] of durations) {
-            total.textContent = formatDuration(manager.getElapsedTime(uid, now));
+        // the other tasks only change with the day
+        const isNewDay = day !== getStart('day', now);
+        day = getStart('day', now);
+        for (const [uid, { total, running, times }] of durations) {
+            if (isChanged || isNewDay || manager.hasRunning(uid)) {
+                total.textContent = formatDuration(manager.getElapsedTime(uid, now));
+                if (!times.node.hidden) times.update(now);
+            }
             if (running) running.textContent = formatDuration(manager.getRunningTime(uid, now));
         }
     };
@@ -106,16 +121,9 @@ export const setupTaskList = (container, manager, actions) => {
                 (findButton(uid, action) ?? findButton(uid, action === 'start' ? 'stop' : 'start'))?.focus();
             }
         }
-        updateDurations();
+        updateDurations(true);
     };
 
-    // the slices are stored in whole seconds: the durations change with the seconds of the clock
-    const tick = () => {
-        updateDurations();
-        setTimeout(tick, 1000 - Date.now() % 1000);
-    };
-    tick();
-    // the timers are slowed down, or stopped, while the page is hidden
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateDurations(); });
+    everySecond(() => updateDurations(false));
     return { update };
 };

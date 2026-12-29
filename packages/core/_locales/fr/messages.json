@@ -104,7 +104,7 @@
         "description": "First paragraph of help modal dialog"
     },
     "help2": {
-        "message": "Démarrez et arrêtez une tâche avec son premier bouton. Pendant ce temps, la durée depuis son démarrage est affichée avant son total. Le total comprend le temps de ses sous-tâches. Une tâche continue même si cette page est fermée.",
+        "message": "Démarrez et arrêtez une tâche avec son premier bouton. Pendant ce temps, la durée depuis son démarrage est affichée. Une tâche continue même si cette page est fermée.",
         "description": "Second paragraph of help modal dialog"
     },
     "help3": {
@@ -174,7 +174,82 @@
         "message": "Temps :"
     },
     "totalLabel": {
-        "message": "Total :"
+        "message": "Total"
+    },
+    "dayUnit": {
+        "message": "Jour"
+    },
+    "weekUnit": {
+        "message": "Semaine"
+    },
+    "monthUnit": {
+        "message": "Mois"
+    },
+    "yearUnit": {
+        "message": "Année"
+    },
+    "dayCurrent": {
+        "message": "Aujourd'hui"
+    },
+    "weekCurrent": {
+        "message": "Cette semaine"
+    },
+    "monthCurrent": {
+        "message": "Ce mois"
+    },
+    "yearCurrent": {
+        "message": "Cette année"
+    },
+    "reportHeader": {
+        "message": "Temps passé"
+    },
+    "noTime": {
+        "message": "Aucun temps enregistré pour le moment."
+    },
+    "help4": {
+        "message": "Le total d'une tâche comprend ses sous-tâches. Son bouton i affiche le temps passé aujourd'hui, cette semaine, ce mois et cette année ; celui de toutes les tâches est au-dessus de la liste. Cliquez sur ces temps pour voir les jours, semaines, mois et années précédents, et dépliez-en un pour voir ses tâches. Quand une tâche est arrêtée, ses périodes de travail du même jour sont regroupées en une seule tâche du calendrier ; aucune n'est perdue."
+    },
+    "allTasks": {
+        "message": "Toutes les tâches"
+    },
+    "infoButton": {
+        "message": "Temps d'aujourd'hui, de cette semaine, de ce mois et de cette année"
+    },
+    "exportButton": {
+        "message": " Rapport"
+    },
+    "tasksSheet": {
+        "message": "Tâches"
+    },
+    "daysSheet": {
+        "message": "Jours"
+    },
+    "periodsSheet": {
+        "message": "Périodes"
+    },
+    "taskColumn": {
+        "message": "Tâche"
+    },
+    "timeColumn": {
+        "message": "Temps"
+    },
+    "ownTimeColumn": {
+        "message": "Sans les sous-tâches"
+    },
+    "firstStartColumn": {
+        "message": "Premier début"
+    },
+    "lastEndColumn": {
+        "message": "Dernière fin"
+    },
+    "startColumn": {
+        "message": "Début"
+    },
+    "endColumn": {
+        "message": "Fin"
+    },
+    "help5": {
+        "message": "Le bouton Rapport génère un fichier Excel avec les temps de chaque tâche, le temps par jour et chaque période de travail."
     },
     "confirmOverwrite": {
         "message": "Cette tâche a été modifiée ailleurs entre-temps. Remplacer cette modification par la vôtre ?"

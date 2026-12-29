@@ -9,6 +9,9 @@
  * DUE, in UTC. A slice is running as long as its status is IN-PROCESS.
  * Zimbra drops the DTSTART of a task without DUE: a slice always has both, and a copy of
  * its start in X-TIMETRACKER-START.
+ *
+ * Several slices can be merged into one: DTSTART and DUE are then the ends of the whole,
+ * and X-TIMETRACKER-PERIODS the periods of work, as start/end/start/end...
  * See "How time is stored" in docs/ARCHITECTURE.md.
  */
 
@@ -16,6 +19,7 @@ import { Todo } from './jcal.js';
 
 const TYPE = 'x-timetracker-type';
 const START = 'x-timetracker-start';
+const PERIODS = 'x-timetracker-periods';
 const SLICE = 'SLICE';
 const CATEGORY = 'timetracker'; // lets the other applications filter the slices out
 const RUNNING = 'IN-PROCESS';
@@ -148,24 +152,55 @@ const readLegacy = (todo, now) => {
     return { start, end: ends.length > 0 ? Math.min(...ends) : start, isRunning: false, isLegacy: true };
 };
 
-/**
- * Slice stored in a task: { start, end, isRunning, isLegacy }, times in milliseconds,
- * or null for an ordinary task.
- */
-export const readSlice = (todo, { parentTitle, now = Date.now() } = {}) => {
-    if (isLegacySlice(todo, parentTitle)) return readLegacy(todo, now);
-    if (getProperty(todo, TYPE) !== SLICE) return null;
-    return {
-        start: getStart(todo),
-        // without DUE, it was completed by another application
-        end: toTime(getProperty(todo, 'due') ?? getProperty(todo, 'completed')),
-        isRunning: todo.status === RUNNING,
-        isLegacy: false
-    };
+/* Periods of a merged slice. When its ends were changed by another application, they are the right ones. */
+const readPeriods = (todo, start, end) => {
+    const times = (getProperty(todo, PERIODS) ?? '').split('/').map(toTime);
+    const periods = [];
+    for (let i = 0; i + 1 < times.length; i += 2) periods.push({ start: times[i], end: times[i + 1] });
+    const isValid = periods.length > 0 && times.length % 2 === 0 && times.every(Number.isFinite)
+        && Math.min(...times) === start && Math.max(...times) === end;
+    return isValid ? periods : [{ start, end }];
 };
 
+/**
+ * Slice stored in a task: { start, end, isRunning, isLegacy, periods }, times in
+ * milliseconds, or null for an ordinary task.
+ */
+export const readSlice = (todo, { parentTitle, now = Date.now() } = {}) => {
+    if (isLegacySlice(todo, parentTitle)) {
+        const slice = readLegacy(todo, now);
+        return { ...slice, periods: [{ start: slice.start, end: slice.end }] };
+    }
+    if (getProperty(todo, TYPE) !== SLICE) return null;
+    const start = getStart(todo);
+    // without DUE, it was completed by another application
+    const end = toTime(getProperty(todo, 'due') ?? getProperty(todo, 'completed'));
+    return { start, end, isRunning: todo.status === RUNNING, isLegacy: false, periods: readPeriods(todo, start, end) };
+};
+
+/** Periods of work of a slice: { start, end }, in milliseconds. */
+export const getPeriods = ({ start, isRunning, periods }, now) =>
+    (isRunning ? [{ start, end: now }] : periods).filter(period => period.end > period.start);
+
 /** Duration of a slice, in milliseconds. */
-export const getDuration = ({ start, end, isRunning }, now) => Math.max(0, (isRunning ? now : end) - start) || 0;
+export const getDuration = (slice, now) =>
+    getPeriods(slice, now).reduce((sum, { start, end }) => sum + end - start, 0);
+
+/** Whether a slice can be merged: ended, with known dates, and nothing written in it by someone. */
+export const isMergeable = (todo) => {
+    const slice = readSlice(todo);
+    return Boolean(slice) && !slice.isLegacy && todo.status === COMPLETED && slice.end > slice.start && !todo.description;
+};
+
+/** Adds the periods of other slices to the first one, each once. */
+export const mergeSlices = (todo, others) => {
+    const periods = new Map([todo, ...others].flatMap(slice => readSlice(slice).periods)
+        .map(period => [`${toUtc(period.start)}/${toUtc(period.end)}`, period]));
+    const sorted = Array.from(periods).sort(([, a], [, b]) => a.start - b.start || a.end - b.end);
+    setStart(todo, sorted[0][1].start);
+    complete(todo, Math.max(...sorted.map(([, { end }]) => end)));
+    setProperty(todo, PERIODS, 'text', sorted.map(([text]) => text).join('/'));
+};
 
 /** Rewrites a slice of the former versions. False if it is not one. */
 export const convertLegacy = (todo, options) => {

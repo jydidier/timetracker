@@ -68,6 +68,15 @@ export const storage = {
     set: (key, value) => browser.storage.local.set({ [key]: value })
 };
 
+export const saveFile = async (name, file) => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = name;
+    link.click();
+    // the download has to start before
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+};
+
 export const notifyError = (error) => {
     console.error(error);
     showMessage(`${i18n.getMessage('errorOther')} ${error?.message ?? error}`);

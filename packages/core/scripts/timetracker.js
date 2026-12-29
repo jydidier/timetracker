@@ -9,10 +9,13 @@
 import './i18n.js';
 
 import { CalendarManager } from './calendarmanager.js';
+import { setupExcel } from './excel.js';
 import { setupLicenses } from './licenses.js';
+import { formatDuration } from './page.js';
+import { setupReport } from './report.js';
 import { setupSettingsDialog } from './settingsdialog.js';
 import { setupTaskDialog } from './taskdialog.js';
-import { formatDuration, setupTaskList } from './tasklist.js';
+import { setupTaskList } from './tasklist.js';
 import { TaskManager } from './taskmanager.js';
 /* provided by each application, see docs/ARCHITECTURE.md */
 import { i18n, notifyError, setupPage, storage } from '../platform/platform.js';
@@ -49,10 +52,12 @@ const confirmRemoval = ({ uid, title }) => {
 };
 
 const openTask = setupTaskDialog(manager);
+const openReport = setupReport(manager);
 const list = setupTaskList(document.getElementById('taskList'), manager, {
     start: ({ uid }) => attempt(manager.start(uid)),
     stop: ({ uid }) => attempt(manager.stop(uid)),
     edit: (task) => openTask({ task }),
+    report: openReport,
     add: (parent) => openTask({ parent }),
     remove: (task) => { if (confirmRemoval(task)) attempt(manager.remove(task.uid)); }
 });
@@ -152,6 +157,7 @@ const openSettings = setupSettingsDialog(() => settings, async (changed) => {
 });
 
 setupLicenses();
+setupExcel(document.getElementById('exportButton'), manager);
 newTask.addEventListener('click', () => openTask());
 document.getElementById('refreshButton').addEventListener('click', refresh);
 

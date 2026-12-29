@@ -7,8 +7,10 @@
 /* Tasks of a calendar with their time slices. No access to the page. */
 
 import {
-    convertLegacy, createSlice, createTask, getDuration, getParent, readSlice, saveProgress, stopSlice
+    convertLegacy, createSlice, createTask, getDuration, getParent, getPeriods, isMergeable, mergeSlices, readSlice,
+    saveProgress, stopSlice
 } from './slices.js';
+import { getOverlap, getStart, split } from './periods.js';
 
 const text = (value) => (value ?? '').replaceAll('\r\n', '\n');
 
@@ -44,7 +46,16 @@ export class TaskManager extends EventTarget {
     getTask(uid) { return this.#tasks.get(uid); }
 
     #slices() { return Array.from(this.#tasks.values()).flatMap(({ slices }) => slices); }
-    hasRunning() { return this.#slices().some(({ isRunning }) => isRunning); }
+
+    /* a task and its subtasks, at any level, or every task */
+    #family(uid) {
+        if (uid === undefined) return Array.from(this.#tasks.values());
+        const task = this.getTask(uid);
+        return task ? [task, ...task.children.flatMap(child => this.#family(child.uid))] : [];
+    }
+
+    /** Whether a task or one of its subtasks is running; any task without `uid`. */
+    hasRunning(uid) { return this.#family(uid).some(task => this.isRunning(task.uid)); }
     countLegacy() { return this.#slices().filter(({ isLegacy }) => isLegacy).length; }
 
     isRunning(uid) { return this.getTask(uid)?.slices.some(({ isRunning }) => isRunning) ?? false; }
@@ -60,6 +71,56 @@ export class TaskManager extends EventTarget {
     getRunningTime(uid, now = this.#now()) {
         const running = (this.getTask(uid)?.slices ?? []).filter(({ isRunning }) => isRunning);
         return running.length > 0 ? Math.max(...running.map(slice => getDuration(slice, now))) : null;
+    }
+
+    /** Time spent between two times on a task and on its subtasks, or on all the tasks, in milliseconds. */
+    getTimeBetween(from, to, { uid, now = this.#now() } = {}) {
+        return this.#family(uid).flatMap(({ slices }) => slices).flatMap(slice => getPeriods(slice, now))
+            .reduce((sum, period) => sum + getOverlap(period, from, to), 0);
+    }
+
+    /* titles from the top task to this one */
+    #path({ title, parent }, seen = new Set()) {
+        const task = seen.has(parent) ? null : this.#tasks.get(parent);
+        return [...task ? this.#path(task, seen.add(parent)) : [], title];
+    }
+
+    /**
+     * Time spent by day, week, month or year, on a task and its subtasks or on all the tasks, the latest first:
+     * { start, total, tasks: [{ uid, path, duration }] }, without the empty ones.
+     */
+    getPeriods(unit, { uid, now = this.#now() } = {}) {
+        const found = new Map();
+        for (const task of this.#family(uid)) {
+            for (const period of task.slices.flatMap(slice => getPeriods(slice, now))) {
+                split(period, unit, (start, duration) => {
+                    if (!found.has(start)) found.set(start, new Map());
+                    const durations = found.get(start);
+                    durations.set(task, (durations.get(task) ?? 0) + duration);
+                });
+            }
+        }
+        return Array.from(found, ([start, durations]) => ({
+            start,
+            total: Array.from(durations.values()).reduce((sum, duration) => sum + duration, 0),
+            tasks: Array.from(durations, ([task, duration]) => ({ uid: task.uid, path: this.#path(task), duration }))
+                .sort((a, b) => b.duration - a.duration)
+        })).sort((a, b) => b.start - a.start);
+    }
+
+    /**
+     * Every task, each followed by its subtasks, with its own periods of work, the first ones
+     * first: { uid, path, description, periods: [{ start, end, isRunning }] }.
+     */
+    getWork(now = this.#now()) {
+        return this.#roots.flatMap(({ uid }) => this.#family(uid)).map(task => ({
+            uid: task.uid,
+            path: this.#path(task),
+            description: task.description,
+            periods: task.slices
+                .flatMap(slice => getPeriods(slice, now).map(period => ({ ...period, isRunning: slice.isRunning })))
+                .sort((a, b) => a.start - b.start)
+        }));
     }
 
     /* One at a time: neither a double click nor a refresh may overlap a change. */
@@ -94,6 +155,14 @@ export class TaskManager extends EventTarget {
             }
         }
         for (const slice of slices) this.#tasks.get(slice.parent)?.slices.push(slice);
+        for (const task of this.#tasks.values()) {
+            // a merge which was interrupted leaves some periods in two slices
+            const seen = new Set();
+            const isNew = ({ start, end }) => !seen.has(`${start}/${end}`) && Boolean(seen.add(`${start}/${end}`));
+            for (const slice of task.slices) {
+                if (!slice.isRunning) slice.periods = slice.periods.filter(isNew);
+            }
+        }
 
         // a task is shown at the top when its parent is missing, or is one of its own subtasks
         this.#roots = [];
@@ -175,33 +244,76 @@ export class TaskManager extends EventTarget {
         });
     }
 
+    /* returns the identifiers of the tasks */
     async #stop(slices, now) {
-        for (const { uid } of slices.filter(({ isRunning }) => isRunning)) {
-            await this.#modify(uid, todo => stopSlice(todo, now));
+        const running = slices.filter(({ isRunning }) => isRunning);
+        for (const { uid } of running) await this.#modify(uid, todo => stopSlice(todo, now));
+        return Array.from(new Set(running.map(({ parent }) => parent)));
+    }
+
+    /*
+     * Merges the ended slices of a task which started the same day, to keep one task a day
+     * in the calendar. The merged one is written before the others are deleted: nothing is
+     * lost if that fails, and the next merge ends the work.
+     */
+    async #merge(uid) {
+        const days = new Map();
+        for (const slice of this.getTask(uid)?.slices ?? []) {
+            if (!isMergeable(this.#todos.get(slice.uid))) continue;
+            const day = getStart('day', slice.start);
+            days.set(day, [...days.get(day) ?? [], slice]);
         }
+        for (const [day, slices] of days) {
+            if (slices.length < 2) continue;
+            const latest = [];
+            for (const slice of slices) {
+                const todo = await this.#calendar.getTask(slice.uid);
+                if (!todo) this.#todos.delete(slice.uid);
+                else if (isMergeable(todo) && getParent(todo) === uid && getStart('day', readSlice(todo).start) === day) {
+                    latest.push(todo);
+                }
+            }
+            if (latest.length < 2) continue;
+            const [first, ...others] = latest.sort((a, b) =>
+                readSlice(a).start - readSlice(b).start || (a.uid < b.uid ? -1 : 1));
+            mergeSlices(first, others);
+            await this.#calendar.updateTask(first);
+            this.#todos.set(first.uid, first);
+            for (const other of others) {
+                await this.#calendar.deleteTask(other.uid);
+                this.#todos.delete(other.uid);
+            }
+        }
+    }
+
+    /* `operation` returns the identifiers of the stopped tasks: they are shown as such before the merge */
+    async #stopThenMerge(operation) {
+        const uids = await this.#enqueue(operation);
+        if (uids.length === 0) return;
+        await this.#enqueue(async () => { for (const uid of uids) await this.#merge(uid); });
     }
 
     /** Starts a task, once the other ones are stopped unless isParallel. */
     start(uid) {
         const now = this.#now(); // when the user asked, not when the server answered
-        return this.#enqueue(async () => {
+        return this.#stopThenMerge(async () => {
             const task = this.getTask(uid);
-            if (!task) return;
-            if (!this.isParallel) {
-                await this.#stop(this.#slices().filter(slice => slice.parent !== uid), now);
-            }
+            if (!task) return [];
+            const others = this.isParallel ? [] : this.#slices().filter(slice => slice.parent !== uid);
+            const stopped = await this.#stop(others, now);
             if (!this.isRunning(uid)) await this.#create(createSlice(task.title, uid, now));
+            return stopped;
         });
     }
 
     stop(uid) {
         const now = this.#now();
-        return this.#enqueue(() => this.#stop(this.getTask(uid)?.slices ?? [], now));
+        return this.#stopThenMerge(() => this.#stop(this.getTask(uid)?.slices ?? [], now));
     }
 
     stopAll() {
         const now = this.#now();
-        return this.#enqueue(() => this.#stop(this.#slices(), now));
+        return this.#stopThenMerge(() => this.#stop(this.#slices(), now));
     }
 
     /** Writes the current duration of the running slices, for the other applications. */
@@ -214,8 +326,8 @@ export class TaskManager extends EventTarget {
     }
 
     /** Identifiers of what is deleted with a task, itself included and last. */
-    #family(task) {
-        return [...task.children.flatMap(child => this.#family(child)), ...task.slices.map(({ uid }) => uid), task.uid];
+    #stored(task) {
+        return [...task.children.flatMap(child => this.#stored(child)), ...task.slices.map(({ uid }) => uid), task.uid];
     }
 
     /** Number of subtasks of a task, at any level. */
@@ -228,7 +340,7 @@ export class TaskManager extends EventTarget {
         return this.#enqueue(async () => {
             const task = this.getTask(uid);
             if (!task) return;
-            for (const id of this.#family(task)) {
+            for (const id of this.#stored(task)) {
                 // it may have been deleted elsewhere
                 if (await this.#calendar.getTask(id)) await this.#calendar.deleteTask(id);
                 this.#todos.delete(id);

@@ -30,11 +30,48 @@ body {
     overflow-wrap: anywhere;
 }
 
-.task-item .duration {
+.duration {
     font-variant-numeric: tabular-nums;
 }
 
 .task-item .running {
+    font-weight: bold;
+}
+
+.btn.times {
+    --bs-btn-padding-x: 0;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    text-align: start;
+}
+
+.btn.times[hidden] {
+    display: none;
+}
+
+.times-item {
+    white-space: nowrap;
+}
+
+.report-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 2px 0;
+}
+
+.report-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.report-period {
+    border-top: 1px gray solid;
+}
+
+.report-period > summary {
+    cursor: pointer;
     font-weight: bold;
 }
 

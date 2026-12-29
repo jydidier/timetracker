@@ -25,19 +25,23 @@ provides, with these exports:
 | `i18n.getMessage(key)` | translated text |
 | `storage.get(key)`, `storage.set(key, value)` | asynchronous preferences |
 | `notifyError(error)` | tells the user about a failure |
+| `saveFile(name, blob)` | lets the user save a generated file |
 | `setupPage()` | optional; called before the first display, may fill `#platformActions` and `#platformStatus` |
 
-It is the contract of iCanban, with one addition: `items.create` returns the new
-item, or at least its `id`.
+It is the contract of iCanban, with two additions: `saveFile`, and `items.create` returns
+the new item, or at least its `id`.
 
 ## Scripts of the core
 
 | Script | Role |
 | --- | --- |
 | `timetracker.js` | entry point: settings, refresh, notices above the list |
-| `tasklist.js`, `taskdialog.js`, `settingsdialog.js`, `licenses.js` | list and dialogs |
+| `tasklist.js`, `report.js`, `taskdialog.js`, `settingsdialog.js`, `licenses.js` | list, totals and dialogs |
+| `page.js` | what they share: elements, durations, clock |
 | `taskmanager.js` | tree of the tasks and operations on them; no access to the page |
 | `slices.js` | rules of the time slices: format, duration, repair of the former ones |
+| `excel.js`, `workbook.js` | Excel report: button, and contents of the sheets |
+| `periods.js` | days, weeks, months and years |
 | `calendarmanager.js` | tasks of the chosen calendar, through the platform |
 | `jcal.js` | jCal model, same file as in iCanban |
 | `theme.js`, `licenses.js`, `toast.js`, `timezone.js`, `i18n.js` | same files as in iCanban |
@@ -60,6 +64,21 @@ other applications filter the slices out.
 
 The parent is in `RELATED-TO`, and in `X-ICANBAN-PARENT` as in iCanban. The time of a task
 is the sum of its slices and of those of its subtasks.
+
+### Merged slices
+
+When a task is stopped, its ended slices which started the same day are merged into one,
+to keep the calendar small. `DTSTART` and `DUE` are then the ends of the whole, and
+`X-TIMETRACKER-PERIODS` holds each period of work: `start/end/start/end...`, in UTC. The
+breaks are not counted, and nothing is lost. If the ends of the slice no longer match these
+periods, another application changed them: the slice then lasts from `DTSTART` to `DUE`.
+
+The merged slice is written first, then the others are deleted. If that is interrupted, a
+period found twice in a task is counted once, and the next merge finishes. Slices with a
+description, hence edited by someone, are left alone.
+
+**The versions before 0.9 do not know `X-TIMETRACKER-PERIODS`** and count the breaks of the
+merged slices: all the devices have to be updated.
 
 ### Slices of the versions up to 0.6
 

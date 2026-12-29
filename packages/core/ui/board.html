@@ -19,6 +19,7 @@
                         
                         <button class="btn btn-outline-secondary" id="newTask" disabled data-i18n="newTaskButton"><i class="bi-calendar-plus-fill"></i></button>
                         <button class="btn btn-outline-secondary" data-i18n="refreshButton" id="refreshButton"><i class="bi-arrow-clockwise"></i></button>
+                        <button class="btn btn-outline-secondary" data-i18n="exportButton" id="exportButton"><i class="bi-file-earmark-spreadsheet-fill"></i></button>
                         <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#helpModal" data-i18n="helpButton"><i class="bi-question-circle-fill"></i></button>
                         <!-- filled by the platform, if needed -->
                         <div id="platformActions" class="d-contents"></div>
@@ -31,6 +32,9 @@
 
             <!-- what prevents from using the page, or has to be decided -->
             <div id="notice" role="status"></div>
+
+            <!-- time spent on all the tasks, filled by report.js -->
+            <div id="summary" class="mb-2"></div>
 
             <div id="taskList"></div>
         </div>
@@ -109,6 +113,22 @@
             </div>
         </div>
 
+        <!-- modal for the time by day, week, month or year, filled by report.js -->
+        <div class="modal fade modal-lg" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="reportModalLabel"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="btn-group mb-3" role="group" id="reportUnits"></div>
+                        <div id="reportList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- modal for help -->
         <div class="modal fade modal-lg" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -121,6 +141,8 @@
                         <p data-i18n="help1"></p>
                         <p data-i18n="help2"></p>
                         <p data-i18n="help3"></p>
+                        <p data-i18n="help4"></p>
+                        <p data-i18n="help5"></p>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#licensesModal" data-i18n="licensesButton"></button>

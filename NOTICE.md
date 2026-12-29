@@ -2,6 +2,8 @@ The applications embed these libraries, copied from their npm packages during th
 build. `VENDOR.md`, in each built application, gives the exact files and versions:
 - Bootstrap (MIT): <https://github.com/twbs/bootstrap>
 - Bootstrap Icons (MIT): <https://github.com/twbs/icons>
+- write-excel-file (MIT), which includes fflate (MIT):
+  <https://gitlab.com/catamphetamine/write-excel-file>, <https://github.com/101arrowz/fflate>
 - ical.js (MPL-2.0): <https://github.com/kewisch/ical.js>
 
 Part of the internationalization support was due to the i18n.js script. Its
