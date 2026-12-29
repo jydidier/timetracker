@@ -1,0 +1,27 @@
+{
+  "name": "timetracker",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Time spent on iCalendar tasks (VTODO), for Thunderbird and Android",
+  "author": "Jean-Yves Didier",
+  "license": "MPL-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:thunderbird": "node scripts/build-thunderbird.js",
+    "build:android:web": "node scripts/build-android.js",
+    "build:android": "npm run build:android:web && npm run sync -w timetracker-android && npm run assemble -w timetracker-android",
+    "release:android": "npm run build:android:web && npm run sync -w timetracker-android && npm run release -w timetracker-android",
+    "test": "node --test \"packages/*/test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4"
+  }
+}
