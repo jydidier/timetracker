@@ -104,7 +104,7 @@
         "description": "First paragraph of help modal dialog"
     },
     "help2": {
-        "message": "Start and stop a task with its first button. The time shown includes the one of its subtasks. A task keeps running when this page is closed.",
+        "message": "Start and stop a task with its first button. While it runs, the time since its start is shown before its total. The total includes the time of its subtasks. A task keeps running when this page is closed.",
         "description": "Second paragraph of help modal dialog"
     },
     "help3": {
@@ -172,6 +172,9 @@
     },
     "timeLabel": {
         "message": "Time:"
+    },
+    "totalLabel": {
+        "message": "Total:"
     },
     "confirmOverwrite": {
         "message": "This task was changed elsewhere in the meantime. Replace that change with yours?"

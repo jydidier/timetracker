@@ -34,15 +34,24 @@ const createButton = (action, icon, color, label) => {
 /** actions: { start, stop, edit, remove, add }, each called with a task. */
 export const setupTaskList = (container, manager, actions) => {
     let shown = null;
-    let durations = new Map(); // identifier -> element
+    let durations = new Map(); // identifier -> { total, running }, elements
 
     const createTask = (task) => {
         const item = document.createElement('li');
         const row = create('div', 'd-flex justify-content-between align-items-start');
         const label = create('div', 'task-item');
-        const duration = create('span', 'duration');
-        durations.set(task.uid, duration);
-        label.append(create('b', 'd-block', task.title), duration);
+        label.append(create('b', 'd-block', task.title));
+        const total = create('span', 'duration');
+        let running = null;
+        if (manager.isRunning(task.uid)) {
+            running = create('span', 'duration running');
+            label.append(
+                create('span', 'bi-stopwatch-fill text-danger me-1'), running,
+                create('span', 'text-body-secondary ms-3 me-1', i18n.getMessage('totalLabel'))
+            );
+        }
+        label.append(total);
+        durations.set(task.uid, { total, running });
 
         const buttons = create('div', 'd-flex gap-1 flex-shrink-0');
         buttons.append(
@@ -73,7 +82,10 @@ export const setupTaskList = (container, manager, actions) => {
 
     const updateDurations = () => {
         const now = Date.now();
-        for (const [uid, node] of durations) node.textContent = formatDuration(manager.getElapsedTime(uid, now));
+        for (const [uid, { total, running }] of durations) {
+            total.textContent = formatDuration(manager.getElapsedTime(uid, now));
+            if (running) running.textContent = formatDuration(manager.getRunningTime(uid, now));
+        }
     };
 
     const describe = ({ uid, title, children }) => [uid, title, manager.isRunning(uid), children.map(describe)];
@@ -97,6 +109,13 @@ export const setupTaskList = (container, manager, actions) => {
         updateDurations();
     };
 
-    setInterval(updateDurations, 1000);
+    // the slices are stored in whole seconds: the durations change with the seconds of the clock
+    const tick = () => {
+        updateDurations();
+        setTimeout(tick, 1000 - Date.now() % 1000);
+    };
+    tick();
+    // the timers are slowed down, or stopped, while the page is hidden
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateDurations(); });
     return { update };
 };

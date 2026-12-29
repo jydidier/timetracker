@@ -52,8 +52,10 @@ CalDAV servers can hold it:
   it was spent on. It lasts from `DTSTART` to `DUE`, in UTC. It is running as long as its
   status is `IN-PROCESS`, then `COMPLETED`.
 
-A running slice has no `DUE`, or the one last saved for the other applications (see the
-settings): its duration is computed from `DTSTART`. The category `timetracker` lets the
+A running slice has the `DUE` last saved for the other applications (see the settings), or
+one second after its start: its duration is computed from its start. Zimbra drops the
+`DTSTART` of a task without `DUE`, so both are always written, and `X-TIMETRACKER-START`
+holds a copy of the start, used when `DTSTART` is missing. The category `timetracker` lets the
 other applications filter the slices out.
 
 The parent is in `RELATED-TO`, and in `X-ICANBAN-PARENT` as in iCanban. The time of a task

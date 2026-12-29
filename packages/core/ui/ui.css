@@ -34,6 +34,10 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+.task-item .running {
+    font-weight: bold;
+}
+
 .license-text {
     white-space: pre-wrap;
     overflow-wrap: anywhere;

@@ -103,6 +103,9 @@ Found meanwhile:
 - [x] DOMPurify had known vulnerabilities (it is no longer used), libraries escaped `npm audit`, and the pages had no
   `Content-Security-Policy`. Unneeded permissions are gone.
 
+- [x] Zimbra drops `DTSTART` when a task has no `DUE`, as the running slices of 0.7 and 0.8.0
+  did: their time stayed at zero. Fixed in 0.8.1; the starts already lost cannot be recovered.
+
 ## 5. The data model
 
 A slice must be recognised without guessing. The first solution was chosen.
@@ -130,7 +133,8 @@ calendar, can come later as an option.
 - [ ] **Totals per day and per week**, and today's total always visible. Today a task only
   shows the sum of its whole life. Split the slices at midnight.
 - [ ] **The running task always visible**: at the top of the page, badge and title of the
-  Thunderbird button, permanent notification on Android with a Stop button.
+  Thunderbird button, permanent notification on Android with a Stop button. Since 0.8.0, its
+  row shows the time since its start, next to its total.
 - [ ] **Report** over a period, by task and category, with a CSV export.
 - [ ] **Forgotten timer**: beyond a chosen duration, or after the computer was asleep, ask
   whether to keep, cut or drop the time (`browser.idle` in Thunderbird).

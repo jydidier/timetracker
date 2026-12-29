@@ -21,7 +21,8 @@ const subtask = (uid, parent, others) => ({ uid, summary: uid, 'related-to': par
 /* Calendar kept in memory. fail(method, uid) makes an operation fail. */
 const load = async (...tasks) => {
     const stored = new Map(tasks.map(task => [task.uid, vtodo(task)]));
-    const state = { fail: () => false, now: START, stored };
+    // onStore(properties) gives those the server keeps
+    const state = { onStore: properties => properties, fail: () => false, now: START, stored };
     const copy = (uid) => new Todo(structuredClone(stored.get(uid)));
     const check = (method, uid) => { if (state.fail(method, uid)) throw new Error(`${method} ${uid}`); };
     let created = 0;
@@ -31,10 +32,10 @@ const load = async (...tasks) => {
         createTask: async ({ data }) => {
             check('create');
             const uid = `new-${++created}`;
-            stored.set(uid, structuredClone([data[0], [...data[1], ['uid', {}, 'text', uid]], []]));
+            stored.set(uid, structuredClone([data[0], state.onStore([...data[1], ['uid', {}, 'text', uid]]), []]));
             return uid;
         },
-        updateTask: async ({ uid, data }) => { check('update', uid); stored.set(uid, structuredClone(data)); },
+        updateTask: async ({ uid, data }) => { check('update', uid); stored.set(uid, structuredClone([data[0], state.onStore(data[1]), data[2]])); },
         deleteTask: async (uid) => { check('delete', uid); stored.delete(uid); }
     }, { now: () => state.now });
     await manager.refresh();
@@ -67,6 +68,43 @@ test('starting and stopping a task stores a slice, across two months', async () 
     state.now += HOUR;
     assert.equal(state.manager.getElapsedTime('a'), HOUR);
     assert.equal(state.manager.isRunning('a'), false);
+});
+
+const without = (properties, ...names) => properties.filter(([name]) => !names.includes(name));
+for (const [server, onStore] of [
+    ['drops DTSTART without DUE, as Zimbra', properties =>
+        properties.some(([name]) => name === 'due') ? properties : without(properties, 'dtstart', 'created')],
+    ['always drops DTSTART', properties => without(properties, 'dtstart', 'created')]
+]) {
+    test(`the time is kept by a server which ${server}`, async () => {
+        const state = await load(A);
+        state.onStore = onStore;
+        await state.manager.start('a');
+        await state.manager.refresh();
+        state.now += HOUR;
+        assert.equal(state.manager.getRunningTime('a'), HOUR);
+        await state.manager.saveProgress();
+        await state.manager.refresh();
+        assert.equal(state.manager.getRunningTime('a'), HOUR);
+        await state.manager.stop('a');
+        await state.manager.refresh();
+        assert.equal(state.manager.getElapsedTime('a'), HOUR);
+    });
+}
+
+test('the time since the start leaves out the former slices and the subtasks', async () => {
+    const state = await load(A, subtask('sub', 'a'),
+        slice('s1', 'a', '2026-12-01T10:00:00Z', '2026-12-01T11:00:00Z'),
+        slice('s2', 'sub', '2026-12-01T12:00:00Z', '2026-12-01T14:00:00Z'));
+    assert.equal(state.manager.getRunningTime('a'), null);
+    await state.manager.start('a');
+    state.now += HOUR / 2;
+    assert.equal(state.manager.getRunningTime('a'), HOUR / 2);
+    assert.equal(state.manager.getRunningTime('sub'), null);
+    assert.equal(state.manager.getElapsedTime('a'), 3.5 * HOUR);
+    await state.manager.stop('a');
+    assert.equal(state.manager.getRunningTime('a'), null);
+    assert.equal(state.manager.getElapsedTime('a'), 3.5 * HOUR);
 });
 
 test('a running task still runs after a restart', async () => {

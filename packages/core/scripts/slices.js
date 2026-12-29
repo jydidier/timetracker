@@ -7,12 +7,15 @@
 /*
  * Time slices: tasks (VTODO) marked with X-TIMETRACKER-TYPE:SLICE, from DTSTART to
  * DUE, in UTC. A slice is running as long as its status is IN-PROCESS.
+ * Zimbra drops the DTSTART of a task without DUE: a slice always has both, and a copy of
+ * its start in X-TIMETRACKER-START.
  * See "How time is stored" in docs/ARCHITECTURE.md.
  */
 
 import { Todo } from './jcal.js';
 
 const TYPE = 'x-timetracker-type';
+const START = 'x-timetracker-start';
 const SLICE = 'SLICE';
 const CATEGORY = 'timetracker'; // lets the other applications filter the slices out
 const RUNNING = 'IN-PROCESS';
@@ -34,6 +37,13 @@ const toUtc = (time) => new Date(time).toISOString().replace(/\.\d+Z$/, 'Z');
 const setDate = (todo, name, time) => setProperty(todo, name, 'date-time', toUtc(time));
 
 const toTime = (value) => value ? new Date(value).getTime() : NaN;
+
+const getStart = (todo) => toTime(getProperty(todo, 'dtstart') ?? getProperty(todo, START));
+
+const setStart = (todo, time) => {
+    setDate(todo, 'dtstart', time);
+    setProperty(todo, START, 'text', toUtc(time));
+};
 
 /* a relation without type leads to the parent */
 const isParent = ([name, parameters, , value]) =>
@@ -63,16 +73,20 @@ const mark = (todo) => {
     if (!todo.data[1].some(isOurs)) todo.data[1].push(['categories', {}, 'text', CATEGORY]);
 };
 
+/* DUE has to be later than DTSTART, which a server may have dropped */
+const setEnd = (todo, end) => {
+    const start = getStart(todo);
+    if (start) setDate(todo, 'dtstart', start);
+    setDate(todo, 'due', Math.max(end, start + 1000 || end));
+};
+
 export const createSlice = (title, parent, now) => {
     const todo = createTask({ title, parent, status: RUNNING }, now);
-    setDate(todo, 'dtstart', now);
+    setStart(todo, now);
+    setEnd(todo, now);
     mark(todo);
     return todo;
 };
-
-/* DUE has to be later than DTSTART */
-const setEnd = (todo, end) =>
-    setDate(todo, 'due', Math.max(end, toTime(getProperty(todo, 'dtstart')) + 1000 || end));
 
 const complete = (todo, end) => {
     setEnd(todo, end);
@@ -142,7 +156,7 @@ export const readSlice = (todo, { parentTitle, now = Date.now() } = {}) => {
     if (isLegacySlice(todo, parentTitle)) return readLegacy(todo, now);
     if (getProperty(todo, TYPE) !== SLICE) return null;
     return {
-        start: toTime(getProperty(todo, 'dtstart')),
+        start: getStart(todo),
         // without DUE, it was completed by another application
         end: toTime(getProperty(todo, 'due') ?? getProperty(todo, 'completed')),
         isRunning: todo.status === RUNNING,
@@ -157,7 +171,7 @@ export const getDuration = ({ start, end, isRunning }, now) => Math.max(0, (isRu
 export const convertLegacy = (todo, options) => {
     const slice = readSlice(todo, options);
     if (!slice?.isLegacy) return false;
-    setDate(todo, 'dtstart', slice.start);
+    setStart(todo, slice.start);
     complete(todo, slice.end);
     mark(todo);
     return true;

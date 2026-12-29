@@ -56,6 +56,12 @@ export class TaskManager extends EventTarget {
             + children.reduce((sum, child) => sum + this.getElapsedTime(child.uid, now), 0);
     }
 
+    /** Time since a task was started, in milliseconds, or null when it is not running. */
+    getRunningTime(uid, now = this.#now()) {
+        const running = (this.getTask(uid)?.slices ?? []).filter(({ isRunning }) => isRunning);
+        return running.length > 0 ? Math.max(...running.map(slice => getDuration(slice, now))) : null;
+    }
+
     /* One at a time: neither a double click nor a refresh may overlap a change. */
     #enqueue(operation) {
         const result = this.#queue.then(async () => {

@@ -104,7 +104,7 @@
         "description": "First paragraph of help modal dialog"
     },
     "help2": {
-        "message": "Démarrez et arrêtez une tâche avec son premier bouton. Le temps affiché comprend celui de ses sous-tâches. Une tâche continue même si cette page est fermée.",
+        "message": "Démarrez et arrêtez une tâche avec son premier bouton. Pendant ce temps, la durée depuis son démarrage est affichée avant son total. Le total comprend le temps de ses sous-tâches. Une tâche continue même si cette page est fermée.",
         "description": "Second paragraph of help modal dialog"
     },
     "help3": {
@@ -172,6 +172,9 @@
     },
     "timeLabel": {
         "message": "Temps :"
+    },
+    "totalLabel": {
+        "message": "Total :"
     },
     "confirmOverwrite": {
         "message": "Cette tâche a été modifiée ailleurs entre-temps. Remplacer cette modification par la vôtre ?"

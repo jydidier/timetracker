@@ -24,7 +24,7 @@ test('a slice is stored in UTC, marked, and lasts at least a second', () => {
     const now = Date.parse('2027-01-31T23:30:00.400Z');
     const todo = createSlice('Task', 't', now);
     assert.equal(todo.dtstart, '2027-01-31T23:30:00Z');
-    assert.equal(todo.due, null);
+    assert.equal(todo.due, '2027-01-31T23:30:01Z');
     assert.equal(getParent(todo), 't');
     assert.equal(todo.categories, 'timetracker');
     assert.equal(readSlice(todo).isRunning, true);

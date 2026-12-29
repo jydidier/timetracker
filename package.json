@@ -1,6 +1,6 @@
 {
   "name": "timetracker",
-  "version": "0.7.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Time spent on iCalendar tasks (VTODO), for Thunderbird and Android",
   "author": "Jean-Yves Didier",
