@@ -1,5 +1,11 @@
-const mc = (globalThis.messenger !== undefined) ?
-    messenger.calendar:(await import('./calendar_front.js'));
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ */
+
+/* Tasks of the chosen calendar, whatever the platform which provides them. */
+import { calendars, items } from '../platform/platform.js';
 
 class CalendarManager {
     #id = null;
@@ -13,57 +19,32 @@ class CalendarManager {
     }
 
     async getCalendars(capability) {
-        return await mc.calendars.query(capability);
+        return await calendars.query(capability);
     }
 
+    /* every calendar when none has been chosen */
     async getTasks() {
-        return await mc.items.query({
-                type: "task", 
-                returnFormat: "jcal",
-                calendarId: this.#id
-            });
+        const query = { type: 'task', returnFormat: 'jcal' };
+        return await items.query(this.#id ? { ...query, calendarId: this.#id } : query);
     }
 
+    /** Returns the identifier of the new task. */
     async createTask(task) {
-        let result = await mc.items.create(this.#id, {
-            type: 'task', format: 'jcal', item: task.data
-        });
-        console.log(result.id);
-        return result.id;    
+        const { id } = await items.create(this.#id, { type: 'task', format: 'jcal', item: task.data });
+        return id;
     }
 
     async updateTask(task) {
-        await mc.items.update(this.#id, task.uid, {
-                format: 'jcal', 
-                item: task.data
-            });
+        await items.update(this.#id, task.uid, { format: 'jcal', item: task.data });
     }
 
-    async deleteTask(task) {
-        await mc.items.remove(this.#id, task);
+    async deleteTask(uid) {
+        await items.remove(this.#id, uid);
     }
 
-    onCreated(callback) {
-        if (globalThis.messenger !== undefined) 
-            mc.items.onCreated.addListener(callback);
-        else 
-            mc.items.addEventListener("created", callback);
-    }
-
-    onUpdated(callback) {
-        if (globalThis.messenger !== undefined) 
-            mc.items.onUpdated.addListener(callback);
-        else 
-            mc.items.addEventListener("updated", callback);
-    }
-    onRemoved(callback) {
-        if (globalThis.messenger !== undefined) 
-            mc.items.onDeleted.addListener(callback);
-        else 
-            mc.items.addEventListener("removed", callback);
-    }
-
-
-};
+    onCreated(callback) { items.onCreated.addListener(callback); }
+    onUpdated(callback) { items.onUpdated.addListener(callback); }
+    onRemoved(callback) { items.onRemoved.addListener(callback); }
+}
 
 export {CalendarManager};

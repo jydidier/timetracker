@@ -1,4 +1,6 @@
 // ----------------- Internationalization (Side Effect) ----
+import { i18n } from '../platform/platform.js';
+
 class I18n {
 
     constructor() {
@@ -9,7 +11,7 @@ class I18n {
     set(target = document) {
       target.querySelectorAll('[data-i18n]').forEach(node => {
         let [text, attr] = node.dataset.i18n.split('|');
-        text = browser.i18n.getMessage(text);
+        text = i18n.getMessage(text);
         attr ? node.setAttribute(attr, text) : node.append(text);
       });
     }

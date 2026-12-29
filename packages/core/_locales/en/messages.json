@@ -7,8 +7,8 @@
         "message": "Simple timetracker",
         "description": "Description of the extension"
     },
-    "boardTitle" : {
-        "message" : "Timetracker",
+    "boardTitle": {
+        "message": "Timetracker",
         "description": "Name of the timetracker page"
     },
     "settingsButton": {
@@ -16,16 +16,16 @@
         "description": "Name of the settings button"
     },
     "newTaskButton": {
-        "message" : " New task...",
-        "description" : "Name of the new task button"
+        "message": " New task...",
+        "description": "Name of the new task button"
     },
     "refreshButton": {
-        "message" : " Refresh",
-        "description" : "Name of the refresh button"
+        "message": " Refresh",
+        "description": "Name of the refresh button"
     },
     "helpButton": {
-        "message" : " Help",
-        "description" : "Name of the help button"
+        "message": " Help",
+        "description": "Name of the help button"
     },
     "settingsModalHeader": {
         "message": "Settings",
@@ -39,33 +39,33 @@
         "message": "New task...",
         "description": "Header of the new task modal dialog"
     },
-    "titleField" : {
-        "message" : "Title",
-        "description" : "Name of the title field of a task"
+    "titleField": {
+        "message": "Title",
+        "description": "Name of the title field of a task"
     },
     "startDateField": {
         "message": "Start",
         "description": "Name of the task start date field"
-    },    
-    "dueDateField" : {
-        "message" : "Due date",
-        "description" : "Name of the due date field of a task"
     },
-    "descriptionField" : {
-        "message" : "Description",
-        "description" : "Name of the description field"
+    "dueDateField": {
+        "message": "Due date",
+        "description": "Name of the due date field of a task"
     },
-    "closeButton" : {
-        "message" : "Close",
-        "description" : "Name of the close button"
+    "descriptionField": {
+        "message": "Description",
+        "description": "Name of the description field"
     },
-    "saveButton" : {
-        "message" : "Save",
-        "description" : "Name of the save button"
+    "closeButton": {
+        "message": "Close",
+        "description": "Name of the close button"
     },
-    "applyButton" : {
-        "message" : "Apply",
-        "description" : "Name of the apply button"
+    "saveButton": {
+        "message": "Save",
+        "description": "Name of the save button"
+    },
+    "applyButton": {
+        "message": "Apply",
+        "description": "Name of the apply button"
     },
     "updateFrequencyField": {
         "message": "Update frequency",
@@ -79,19 +79,19 @@
         "message": "1 minute",
         "descrption": "1m option"
     },
-    "fiveMinutes" : {
+    "fiveMinutes": {
         "message": "5 minutes",
         "description": "5m option"
     },
-    "tenMinutes" : {
+    "tenMinutes": {
         "message": "10 minutes",
         "description": "10m option"
     },
-    "fifteenMinutes" : {
+    "fifteenMinutes": {
         "message": "15 minutes",
         "description": "15m option"
     },
-    "thirtyMinutes" : {
+    "thirtyMinutes": {
         "message": "30 minutes",
         "description": "30m option"
     },
@@ -103,32 +103,48 @@
         "message": "2 hours",
         "description": "2h option"
     },
-    "calendarCapabilityLabel" : {
-        "message" : "Only calendars managing tasks",
-        "description" : "Label for checking calendar capabilities"
+    "calendarCapabilityLabel": {
+        "message": "Only calendars managing tasks",
+        "description": "Label for checking calendar capabilities"
     },
-    "allCalendarsLabel" : {
-        "message" : "All calendars below",
-        "description" : "Label for all calendars switch"
+    "allCalendarsLabel": {
+        "message": "All calendars below",
+        "description": "Label for all calendars switch"
     },
-    "helpHeader" : {
-        "message" : "How to use the Kanban board",
-        "description" : "Header of the help modal dialog"
+    "helpHeader": {
+        "message": "How to use the Kanban board",
+        "description": "Header of the help modal dialog"
     },
-    "help1" : {
-        "message" : "",
-        "description" : "First paragraph of help modal dialog"
+    "help1": {
+        "message": "",
+        "description": "First paragraph of help modal dialog"
     },
-    "help2" : {
-        "message" : "",
-        "description" : "Second paragraph of help modal dialog"
+    "help2": {
+        "message": "",
+        "description": "Second paragraph of help modal dialog"
     },
-    "help3" : {
-        "message" : "",
-        "description" : "Third paragraph of help modal dialog"
+    "help3": {
+        "message": "",
+        "description": "Third paragraph of help modal dialog"
     },
-    "confirmDeletionMessage" : {
-        "message" : "Are your sure to remove this task?",
+    "confirmDeletionMessage": {
+        "message": "Are your sure to remove this task?",
         "description": "Task removal confirmation message"
+    },
+    "languageCode": {
+        "message": "en",
+        "description": "Language of these texts, for the pages"
+    },
+    "errorOther": {
+        "message": "Unexpected error:",
+        "description": "Prefix of an unexpected error"
+    },
+    "licensesButton": {
+        "message": "Licenses",
+        "description": "Button showing the licenses, and title of their dialog"
+    },
+    "menuItem": {
+        "message": "Display the time tracker",
+        "description": "Entry of the Tools menu"
     }
 }

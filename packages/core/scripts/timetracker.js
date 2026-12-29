@@ -8,9 +8,13 @@
 
 import './i18n.js';
 
-import {marked} from '../vendor/marked.esm.js';
 import {TaskManager} from './taskmanager.js'; 
 import {CalendarManager} from './calendarmanager.js';
+import {setupLicenses} from './licenses.js';
+/* provided by each application, see docs/ARCHITECTURE.md */
+import {i18n, storage, setupPage} from '../platform/platform.js';
+
+document.documentElement.lang = i18n.getMessage('languageCode');
 
 
 let capability = {};
@@ -22,27 +26,6 @@ const taskManager = new TaskManager();
 taskManager.setCalendarManager(calendarManager);
 
 let interval = null;
-
-
-/* helper functions */
-let setStorage = async (key, value) => {
-    if( globalThis.browser !== undefined) {
-        let obj = {};
-        obj[key] = value;
-        await browser.storage.local.set(obj);
-    } else {
-        localStorage.setItem(key, JSON.stringify(value));
-    }
-};
-
-let getStorage = async (key) => {
-    if (globalThis.browser !== undefined) {
-        let obj = await browser.storage.local.get(key);
-        return obj[key];
-    } else {
-        return JSON.parse(localStorage.getItem(key));
-    }
-};
 
 
 /* Modal setup for setting */
@@ -111,8 +94,8 @@ if (saveSettings) {
         // 1/ stop all current task
         // 2/ reload all
 
-        setStorage("timetracker-update-frequency", updateFrequency);
-        setStorage("timetracker-calendar", calendarId);
+        storage.set("timetracker-update-frequency", updateFrequency);
+        storage.set("timetracker-calendar", calendarId);
         taskManager.setUpdateFrequency(updateFrequency);
 
         let modal = bootstrap.Modal.getInstance(document.getElementById("settingsModal"));
@@ -163,7 +146,7 @@ const saveTask = async (evt) => {
     if (!form.checkValidity()) {
         evt.preventDefault();
         evt.stopPropagation();
-        alert(browser.i18n.getMessage('alertTask'));
+        alert(i18n.getMessage('alertTask'));
         return;
     }
 
@@ -244,7 +227,7 @@ let addSubTask = async(evt) => {
 
 
 let deleteTask = async(evt) => {
-    if (!confirm(browser.i18n.getMessage("confirmDeletionMessage")))
+    if (!confirm(i18n.getMessage("confirmDeletionMessage")))
         return ;
 
 
@@ -324,10 +307,13 @@ let updateBoard = () => {
     processMap(taskManager.getTaskMap(), taskList);
 };
 
-updateFrequency = await getStorage("timetracker-update-frequency") ?? "-1";
-calendarId = await getStorage("timetracker-calendar") ?? null;
+updateFrequency = await storage.get("timetracker-update-frequency") ?? "-1";
+calendarId = await storage.get("timetracker-calendar") ?? null;
+
+setupLicenses();
 
 calendarManager.setId(calendarId);
+await setupPage?.();
 await taskManager.refreshAllTasks();
 taskManager.setUpdateFrequency(updateFrequency);
 

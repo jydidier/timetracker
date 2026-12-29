@@ -7,8 +7,8 @@
         "message": "Outil simple de suivi des activités",
         "description": "Description de l'extension"
     },
-    "boardTitle" : {
-        "message" : "Timetracker",
+    "boardTitle": {
+        "message": "Timetracker",
         "description": "Nom de la page timetracker"
     },
     "settingsButton": {
@@ -16,16 +16,16 @@
         "description": "Nom du bouton paramètres"
     },
     "newTaskButton": {
-        "message" : " Nouvelle tâche...",
-        "description" : "Nom du bouton nouvelle tâche"
+        "message": " Nouvelle tâche...",
+        "description": "Nom du bouton nouvelle tâche"
     },
     "refreshButton": {
-        "message" : " Actualiser",
-        "description" : "Nom du bouton actualiser"
+        "message": " Actualiser",
+        "description": "Nom du bouton actualiser"
     },
     "helpButton": {
-        "message" : " Aide",
-        "description" : "Nom du bouton aide"
+        "message": " Aide",
+        "description": "Nom du bouton aide"
     },
     "settingsModalHeader": {
         "message": "Paramètres",
@@ -39,39 +39,39 @@
         "message": "Nouvelle tâche",
         "description": "En tête de la boîte de dialogue nouvelle tâche"
     },
-    "titleField" : {
-        "message" : "Intitulé",
-        "description" : "Nom du champ donnant l'intitulé d'une tâche"
+    "titleField": {
+        "message": "Intitulé",
+        "description": "Nom du champ donnant l'intitulé d'une tâche"
     },
     "startDateField": {
         "message": "Début",
         "description": "Nom du champ de la date de début"
-    },    
-    "dueDateField" : {
-        "message" : "Fin",
-        "description" : "Nom du champ de la date de fin"
     },
-    "descriptionField" : {
-        "message" : "Description",
-        "description" : "Nom du champ description"
+    "dueDateField": {
+        "message": "Fin",
+        "description": "Nom du champ de la date de fin"
     },
-    "closeButton" : {
-        "message" : "Quitter",
-        "description" : "Nom du bouton quitter"
+    "descriptionField": {
+        "message": "Description",
+        "description": "Nom du champ description"
     },
-    "saveButton" : {
-        "message" : "Enregistrer",
-        "description" : "Nom du bouton enregistrer"
+    "closeButton": {
+        "message": "Quitter",
+        "description": "Nom du bouton quitter"
     },
-    "applyButton" : {
-        "message" : "Appliquer",
-        "description" : "Nom du bouton appliquer"
+    "saveButton": {
+        "message": "Enregistrer",
+        "description": "Nom du bouton enregistrer"
+    },
+    "applyButton": {
+        "message": "Appliquer",
+        "description": "Nom du bouton appliquer"
     },
     "updateFrequencyField": {
         "message": "Fréquence de mise à jour",
         "description": "Label pour le champ de fréquence de mise à jour"
     },
-    "none" : {
+    "none": {
         "message": "Aucune",
         "description": "option pour aucune mise à jour"
     },
@@ -79,19 +79,19 @@
         "message": "1 minute",
         "descrption": "1m option"
     },
-    "fiveMinutes" : {
+    "fiveMinutes": {
         "message": "5 minutes",
         "description": "5m option"
     },
-    "tenMinutes" : {
+    "tenMinutes": {
         "message": "10 minutes",
         "description": "10m option"
     },
-    "fifteenMinutes" : {
+    "fifteenMinutes": {
         "message": "15 minutes",
         "description": "15m option"
     },
-    "thirtyMinutes" : {
+    "thirtyMinutes": {
         "message": "30 minutes",
         "description": "30m option"
     },
@@ -103,32 +103,48 @@
         "message": "2 heures",
         "description": "2h option"
     },
-    "calendarCapabilityLabel" : {
-        "message" : "Seulement les calendriers supportant les tâches",
-        "description" : "Label pour les calendriers supportant les tâches"
+    "calendarCapabilityLabel": {
+        "message": "Seulement les calendriers supportant les tâches",
+        "description": "Label pour les calendriers supportant les tâches"
     },
-    "allCalendarsLabel" : {
-        "message" : "Tous les calendriers ci-dessous",
-        "description" : "Label pour la bascule concernant tous les calendriers"
+    "allCalendarsLabel": {
+        "message": "Tous les calendriers ci-dessous",
+        "description": "Label pour la bascule concernant tous les calendriers"
     },
-    "helpHeader" : {
-        "message" : "Comment utiliser timetracker ?",
-        "description" : "En tête de la fenêtre d'aide"
+    "helpHeader": {
+        "message": "Comment utiliser timetracker ?",
+        "description": "En tête de la fenêtre d'aide"
     },
-    "help1" : {
-        "message" : "",
-        "description" : "First paragraph of help modal dialog"
+    "help1": {
+        "message": "",
+        "description": "First paragraph of help modal dialog"
     },
-    "help2" : {
-        "message" : "",
-        "description" : "Second paragraph of help modal dialog"
+    "help2": {
+        "message": "",
+        "description": "Second paragraph of help modal dialog"
     },
-    "help3" : {
-        "message" : "",
-        "description" : "Third paragraph of help modal dialog"
+    "help3": {
+        "message": "",
+        "description": "Third paragraph of help modal dialog"
     },
-    "confirmDeletionMessage" : {
-        "message" : "Voulez vous vraiment supprimer cette tâche ?",
+    "confirmDeletionMessage": {
+        "message": "Voulez vous vraiment supprimer cette tâche ?",
         "description": "Message de confirmation pour la suppression d'une tâche"
+    },
+    "languageCode": {
+        "message": "fr",
+        "description": "Language of these texts, for the pages"
+    },
+    "errorOther": {
+        "message": "Erreur inattendue :",
+        "description": "Prefix of an unexpected error"
+    },
+    "licensesButton": {
+        "message": "Licences",
+        "description": "Button showing the licenses, and title of their dialog"
+    },
+    "menuItem": {
+        "message": "Afficher le suivi du temps",
+        "description": "Entry of the Tools menu"
     }
 }
